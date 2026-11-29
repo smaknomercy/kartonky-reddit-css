@@ -17,6 +17,7 @@ Palette checked with the dataviz validator on #f4ecdc, all pairs incl. MARKER:
 CVD dE 10.8, normal dE 18.5. Orange is 2.84:1 on kraft, so group lines always carry direct labels.
 Fonts: assets/fonts (SIL OFL).
 """
+import os
 from pathlib import Path
 
 import matplotlib as mpl
@@ -25,7 +26,7 @@ from matplotlib import font_manager as fm
 
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / "assets" / "fonts"
-FIG_DIR = ROOT / "reports" / "figures" / "hw4"
+FIG_DIR = Path(os.environ.get("HW4_FIG_DIR", ROOT / "reports" / "figures" / "hw4"))  # env: preview renders
 
 SURFACE = "#f4ecdc"   # kraft paper
 BAND = "#e7dac0"      # spring range, event windows
