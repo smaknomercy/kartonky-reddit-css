@@ -4,6 +4,8 @@ RQ2 charts ("what did the street say, what did Reddit discuss") and the validati
   rq2_speech     : main type of statement, posters vs Reddit comments (corrected shares, 95% CI)
   rq2_targets    : who is addressed or discussed: Syrskyi, Fedorov, Zelensky (corrected shares, 95% CI)
   rq2_correction : LLM share vs the share corrected with the manual annotation (as team 8, best_works p. 20)
+  rq2_demands    : which demand, posters vs comments (corrected shares, 95% CI)
+  rq2_tone       : negative tone: posters vs the three Reddit groups (corrected shares, 95% CI)
 
 Colour roles shared by every chart: red = posters (the street), ink = Reddit comments, grey = model / context.
 Series are named directly at the first row; no legends.
@@ -20,12 +22,12 @@ import pandas as pd
 from matplotlib.lines import Line2D
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from theme import (BOLD, CONTEXT, GRID, INK, INK2, MARKER, NB, PP, SURFACE, WIDTH,  # noqa: E402
-                   apply, header, note, save)
+from theme import (BOLD, CONTEXT, GRID, GROUP_COLORS, GROUP_LABELS, GROUPS, INK, INK2, MARKER, NB, PP,  # noqa: E402
+                   SURFACE, WIDTH, apply, header, note, save)
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARES = ROOT / "data" / "analysis" / "rq2_corrected_all" / "shares.csv"
-FIG_NO = {"speech": 4, "targets": 5, "correction": 10}  # final numbers are set when the report is assembled
+FIG_NO = {"speech": 4, "targets": 5, "demands": 6, "tone": 9, "correction": 10}  # final numbers are set when the report is assembled
 POSTER, COMMENT = MARKER, INK
 N_TEST = "274 плакати і 274 коментарі"
 
@@ -56,8 +58,9 @@ def dumbbell(ax, rows, s, labelled=(), names_at=0, dy=0.1, off=0.3):
             for r, col, d, va, name in [(p, POSTER, off, "bottom", "плакати"), (q, COMMENT, -off, "top", "коментарі")]:
                 txt = pct(r.corrected) if i != names_at else f"{name} {pct(r.corrected)}"
                 bold = (f, c) in labelled
-                ax.text(r.corrected * 100, y + d, txt, ha="center", va=va, fontsize=8.5 if bold else 8,
-                        color=col, fontproperties=BOLD if bold else None, zorder=4)
+                near0 = r.corrected * 100 < 3  # keep the label off the row names
+                ax.text(r.corrected * 100 + (0.8 if near0 else 0), y + d, txt, ha="left" if near0 else "center",
+                        va=va, fontsize=8.5 if bold else 8, color=col, fontproperties=BOLD if bold else None, zorder=4)
     ax.set_yticks(range(n), [r[0] for r in rows][::-1])
     ax.set_ylim(-0.75, n - 0.25)
     ax.tick_params(axis="y", length=0)
@@ -113,6 +116,59 @@ def targets(s):
               "в тексті або в заголовку треду, тож порівняння щодо Федорова зміщене відбором. Інші адресати («система», уряд,\n"
               f"Росія) у додатку. Поправка: {N_TEST} ручної розмітки.")
     return save(fig, "rq2_targets")
+
+
+def demands(s):
+    rows = [("звільнити Сирського", "demand_main", "dismiss_syrskyi"),
+            ("повернути Федорова", "demand_main", "return_fedorov"),
+            ("військова політика", "demand_main", "military_policy"),
+            ("інші кадрові рішення", "demand_main", "other_personnel"),
+            ("пояснити, почути людей", "demand_main", "listen_explain"),
+            ("вибори", "demand_main", "elections")]
+    fig = plt.figure(figsize=(WIDTH, 3.7))
+    ax = fig.add_axes([0.25, 0.27, 0.71, 0.54])
+    dumbbell(ax, rows, s, labelled={("demand_main", "dismiss_syrskyi"), ("demand_main", "return_fedorov"),
+                                    ("demand_main", "elections")})
+    x_axis(ax, 20, 5, lo=-0.8, hi=21)
+    header(fig, FIG_NO["demands"], "Вулиця вимагає звільнити Сирського і повернути Федорова, Reddit майже ні",
+           "Головна вимога тексту: частка текстів на тему, з поправкою на ручну розмітку, 95% ДІ", size=12)
+    note(fig, "Хоч якусь вимогу містять 43% плакатів і 7% коментарів; тексти без вимоги не показано. Обмін полонених окремим\n"
+              "класом не виділяли (52 плакати, здебільшого «Міняйте полонених, а не Федорова!»). Плакати: 3 721 унікальний текст;\n"
+              f"коментарі: 13 786, відібрані за згадкою Федорова (у тексті чи заголовку треду). Поправка: {N_TEST}\nручної розмітки.")
+    return save(fig, "rq2_demands")
+
+
+def tone(s):
+    rows = [("плакати", "poster", POSTER), ("усі коментарі Reddit", "comment", COMMENT)] + \
+           [(GROUP_LABELS[g], f"comment_{g}", GROUP_COLORS[g]) for g in GROUPS]
+    fig = plt.figure(figsize=(WIDTH, 3.2))
+    ax = fig.add_axes([0.27, 0.27, 0.66, 0.48])
+    n = len(rows)
+    for i, (lab, src, col) in enumerate(rows):
+        y = n - 1 - i
+        r = s.loc[("sentiment", "negative", src)]
+        ax.hlines(y, r.ci_lo * 100, r.ci_hi * 100, color=col, lw=1.4, zorder=2)
+        ax.plot(r.corrected * 100, y, "o", color=col, ms=7, mec=SURFACE, mew=1.2, zorder=3)
+        ax.text(r.ci_hi * 100 + 1.5, y, pct(r.corrected), ha="left", va="center", fontsize=9, color=col,
+                fontproperties=BOLD)
+    ax.set_yticks(range(n), [r[0] for r in rows][::-1])
+    for t, (_, src, _) in zip(ax.get_yticklabels()[::-1], rows):
+        if src in ("poster", "comment"):
+            t.set_fontproperties(BOLD)
+    ax.set_ylim(-0.6, n - 0.4)
+    ax.tick_params(axis="y", length=0)
+    ax.axhline(n - 1.5, color=GRID, lw=0.8)
+    x_axis(ax, 80, 20, lo=0, hi=84)
+    d = pd.read_csv(SHARES.with_name("diffs.csv"), dtype={"class": str})
+    d = d[(d.field == "sentiment") & (d["class"] == "negative") & (d.contrast == "poster - comment_ua")].iloc[0]
+    pp_ = lambda v: f"{v * 100:+.0f}".replace("-", "−")  # noqa: E731
+    lo_, hi_ = s.loc[("sentiment", "negative", "comment_intl")].corrected, s.loc[("sentiment", "negative", "comment_ua")].corrected
+    header(fig, FIG_NO["tone"], f"Плакати негативніші за кожну групу Reddit: 68% проти {lo_ * 100:.0f}–{pct(hi_)}",
+           "Частка текстів на тему з негативною тональністю, з поправкою на ручну розмітку, 95% ДІ", size=12.5)
+    note(fig, f"Найменша різниця, плакати мінус українські спільноти: {pp_(d.corrected)} {PP} [{pp_(d.ci_lo)}; {pp_(d.ci_hi)}]. "
+              "Порядок груп Reddit між\nсобою не встановлено: інтервали перетинаються (поправка в групі спирається на ~90 текстів ручної розмітки).\n"
+              "Коментарі зі згадкою Федорова, 1.07–31.08.2026. Тональність визначала LLM; xlm-roberta відкинуто після перевірки (додаток).")
+    return save(fig, "rq2_tone")
 
 
 def correction(s):
@@ -174,5 +230,5 @@ def correction(s):
 if __name__ == "__main__":
     apply()
     s = load()
-    for f in (speech, targets, correction):
+    for f in (speech, targets, demands, tone, correction):
         print(f(s))
