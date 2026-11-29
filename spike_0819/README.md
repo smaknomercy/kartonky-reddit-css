@@ -15,15 +15,19 @@ and 04:00, 36 of them before midnight (dated 18 August). A second, smaller wave 
 threads carry 51% of the day's Fedorov comments and r/worldnews 41%; Ukrainian
 communities give 13%.
 
-Ukrainian news shows the same night. Ukrainska Pravda published Fedorov's call
-for elections at 22:03 Kyiv time on 18 August (full text of the address at 22:16),
-about 25 minutes before the first Reddit threads (22:27 in r/ukraine, 22:29 in
-r/worldnews). This is one outlet, so we cannot rule out earlier coverage elsewhere.
+Ukrainian and English-language news and Reddit moved within minutes of each other.
+Ukrainska Pravda published Fedorov's call for elections at 22:03 Kyiv time on
+18 August (full text of the address at 22:16). The Kyiv Independent published its
+article at 22:23, and the first two Reddit threads, in r/ukraine (22:27) and
+r/worldnews (22:29), both link to it: they appeared 4 minutes after the Kyiv
+Independent and 24 minutes after Pravda. The first hour with at least 20 Fedorov
+comments is 23:00 (26 comments, against 10 in the hour before). We do not know when
+Fedorov himself posted the address, and other outlets may have been earlier: we only
+have Pravda headlines and GDELT, whose time is when GDELT first saw an article.
 Because the event falls before midnight, calendar-day counts split it: Pravda has
-5 Fedorov headlines on 18 August and 2 on 19 August (the Presidential Office's
-reaction and a column). GDELT's daily series (UTC days) shows the same rise,
-from 34 articles on 17 August to 104 and 130 on 18 and 19 August (2.3% of
-Ukrainian-source articles on 17 August, 4.9% and 7.4% on the next two days).
+5 Fedorov headlines on 18 August and 2 on 19 August. GDELT's daily series (UTC days)
+shows the same rise, from 34 articles on 17 August to 104 and 130 on 18 and 19 August
+(2.3% of Ukrainian-source articles on 17 August, 4.9% and 7.4% on the next two days).
 Earlier on 18 August, GDELT first saw headlines (around 20:15-20:45) reporting that
 Zelensky had submitted Yevhen Khmara as defence-minister candidate; this drew almost
 no Reddit reaction (8 comments mentioning Khmara or Sybiha on 18 and on 19 August).

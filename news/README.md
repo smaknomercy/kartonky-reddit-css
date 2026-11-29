@@ -55,3 +55,18 @@ GDELT volume and is not used.
   During probing one request to `/rss/all.rss` was made before we read `robots.txt`; the response was not used.
 - **Politeness.** Own User-Agent with contact, 5 s pause between requests, only archive pages and headlines,
   no article texts stored.
+
+  ## Columns added to news_articles.csv
+- `is_relevant`: for Pravda, manual check of protest-only headlines (21 of 54 were
+  foreign or unrelated); Fedorov headlines are relevant unless about Ivan Fedorov (none found).
+  For GDELT rows it is only a title heuristic (name in the title, no Zaporizhzhia);
+  GDELT also matches on article text, so do not use it as a filter.
+- `topic`: `fedorov`, `protest` or `both` (the headline has both keyword groups).
+- `section`: Pravda site section (see below).
+
+## Two denominators for Pravda
+The Pravda day page lists not only pravda.com.ua/news (42% of items, median 58 per day)
+but also Evropeiska Pravda, Ekonomichna Pravda, Champion, Zhyttia Pravda and Mezha.
+`pravda_*_rel`: share of all page items. `pravda_main_*_rel`: share of pravda.com.ua/news only.
+Example, 16 July: 12.7% vs 24.2%. No pagination was found (the pagination block is only a
+calendar, items run 00:00-23:59 on the three days checked); this is not proof of completeness.
