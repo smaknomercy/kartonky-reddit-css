@@ -1,0 +1,57 @@
+# News series (H3)
+
+Daily Ukrainian news series, 28 June - 31 August 2026, from two sources:
+GDELT and Ukrainska Pravda (UP). Built to be compared with the Reddit and poster series.
+
+## Output (team_outputs/news/, not in the repo)
+- `news_daily.csv`: `date, source, n_total, n_match, share` (`share = n_match / n_total`).
+  `source` is one of `gdelt_fedorov`, `gdelt_protest`, `pravda_fedorov`, `pravda_protest`.
+- `news_articles.csv`: `date, time, source, title, url`. A sample of headlines for labelling
+  events on charts, not a complete list (see limits).
+
+## Sources and how counts are made
+| | GDELT | Ukrainska Pravda |
+|---|---|---|
+| Access | DOC 2.0 API: `timelinevolraw` (daily counts), `artlist` (titles) | archive pages `/news/date_DDMMYYYY/` |
+| Day | UTC (UTC day D = 03:00 on D to 03:00 on D+1 Kyiv time) | Kyiv |
+| `n_total` | all Ukrainian-source articles (`sourcecountry:UP`, Ukrainian or English) | all headlines on that day's page |
+| `n_match` | GDELT's own search, English keywords | our regex on the headline only |
+
+Keywords are the same as for Reddit:
+- fedorov: `fedorov|федоров`
+- protest: `protest|rally|демонстрац|протест|мітинг|митинг|картонк|cardboard`
+
+GDELT queries: `fedorov sourcecountry:UP` and `(protest OR rally OR cardboard) sourcecountry:UP`
+(GDELT searches machine-translated English). The `norm` field of the timeline is the global
+GDELT volume and is not used.
+
+## Reproduction (run from the repo root, in this order)
+1. `news/gdelt_daily.py`: raw GDELT timelines (fedorov, protest, denominator)
+2. `news/gdelt_to_daily.py`: `news_daily_gdelt.csv`
+3. `news/gdelt_articles.py` and `news/gdelt_fill_missing.py`: `news_articles_gdelt_full.csv`
+4. `news/pravda_scrape.py`: day pages -> `news_daily_pravda.csv`, `news_articles_pravda*.csv`
+5. `news/finalize_news.py`: merges everything into `news/out/final/`
+
+`probe_*.py` are exploration scripts. Output goes to `news/out/` (not committed).
+
+## Limits
+- **Days differ.** GDELT days are UTC, UP days are Kyiv, so events near midnight fall on
+  different days. Compare the series on a shared hourly axis where possible.
+- **Levels are not comparable, shapes are.** GDELT matching is done on GDELT's side and its
+  scope is unknown; UP counts headlines only. Compare dynamics, not levels.
+- **GDELT gap.** 1-4 July are missing from the API response. We did not verify whether this is a
+  GDELT gap or a rate-limit artefact (the check got HTTP 429). UP covers these days.
+- **`artlist` is incomplete.** A request returns at most 250 articles, so 16-17 July are truncated;
+  14 July was collected without a refill; the window tails of 23 July and 22 August were removed.
+  `artlist` counts differ from `timeline`, so `n_match` always comes from the timeline.
+- **Namesakes.** GDELT includes articles about other Fedorovs (e.g. the Zaporizhzhia governor Ivan Fedorov);
+  19 August (130 articles) is inflated. A heuristic check in UP headlines found none.
+- **Small numbers.** UP has 0-19 Fedorov headlines per day and at most 4 protest headlines.
+  Daily shares are noisy; use 3-7 day rolling means.
+- **Time.** GDELT time is when GDELT first saw the article; UP time is the publication time
+  shown on the archive page (assumed).
+- **Suspilne not used.** `robots.txt` disallows `/rss*` and `/newsfeed`; its sitemaps have no titles
+  or publication dates (only slugs and `lastmod`) and ~50 URLs per day, so no share can be computed.
+  During probing one request to `/rss/all.rss` was made before we read `robots.txt`; the response was not used.
+- **Politeness.** Own User-Agent with contact, 5 s pause between requests, only archive pages and headlines,
+  no article texts stored.
