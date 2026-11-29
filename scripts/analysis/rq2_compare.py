@@ -4,7 +4,7 @@ Compares the shares of every label of the annotation scheme between posters and 
 (and the three comment groups), with cluster-bootstrap CIs, a chi-square test and Cohen's w.
 
 Units: on-topic units only (on_topic == yes). Labels: the LLM labels of the latest prompt
-(validate.read_llm). After the Friday validation the shares get a correction for the LLM's
+(validate.read_llm), with the Fedorov name rule (target_fedorov = 1 if the text names him). After the Friday validation the shares get a correction for the LLM's
 errors (not here yet).
 
 Scopes
@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "labeling"))
 import validate as V  # noqa: E402
 from make_annotation_sample import LABELS, SUB_GROUP, TARGETS, comment_pool  # noqa: E402
+from llm_label import all_units  # noqa: E402
 
 DATA = ROOT / "data"
 CATEGORICAL = ["speech_act", "demand_main", "fedorov_stance", "reference", "sentiment"]
@@ -110,7 +111,8 @@ def chi2_test(table):
 # ---------- data ----------
 
 def load_units(scope, labels_path):
-    lab = V.read_llm(labels_path).reset_index()
+    texts = V.unit_texts().text if scope == "sample" else all_units().set_index("unit_id").text
+    lab = V.read_llm(labels_path, texts).reset_index()
     if scope == "sample":
         key = pd.read_csv(V.ANN / "sample_key.csv", dtype=str)
         w = V.stratum_weights(key)

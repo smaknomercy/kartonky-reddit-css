@@ -16,6 +16,12 @@ Gold standard
                      (leaving them out favours easy cases, hence the per-annotator comparison).
   to_adjudicate.csv lists the key fields first (KEY_FIELDS), so a partial pass is still useful.
   Units with split=dev were used to tune the prompt: models are scored on split=test only.
+
+Name rule (post-processing of LLM labels)
+  The LLM missed Fedorov when he is named in a comment (kappa 0.54, 0.68 after the prompt fix),
+  although by the guide a named mention is a target. So target_fedorov = 1 whenever the text
+  itself names him (FEDOROV_NAME; pronouns and the thread title are not used). <model> is scored
+  with the rule, <model>_raw without it.
   If on_topic = no, the other fields are not compared for that unit (for gold and model alike);
   an off-topic error shows up in on_topic.
 
@@ -52,6 +58,7 @@ BINARY = set(TARGETS) | {"irony"}
 DERIVED = ["has_demand"]  # demand_main != none
 KEY_FIELDS = ["on_topic", "speech_act", "sentiment", "fedorov_stance", "demand_main"]
 XLMR_MAP = {"p_neg": "negative", "p_neu": "neutral", "p_pos": "positive"}
+FEDOROV_NAME = re.compile(r"федоров|fedorov|federov|fyodorov", re.IGNORECASE)
 
 
 def norm(v):
@@ -84,8 +91,9 @@ def read_annotator(path):
     return tidy(df[["unit_id"] + [c for c in df.columns if c in FIELDS]]).set_index("unit_id")
 
 
-def read_llm(path):
-    """Labels of the latest prompt version only (the file keeps runs of earlier prompts)."""
+def read_llm(path, texts=None):
+    """Labels of the latest prompt version only (the file keeps runs of earlier prompts).
+    With texts (unit_id -> text), the Fedorov name rule is applied (see the module docstring)."""
     recs = [json.loads(line) for line in path.open(encoding="utf-8")]
     latest = recs[-1]["prompt_sha"] if recs else None
     rows = {}
@@ -94,7 +102,24 @@ def read_llm(path):
             rows[r["unit_id"]] = r["labels"]  # the last successful run of a unit wins
     df = pd.DataFrame.from_dict(rows, orient="index")
     df.index.name = "unit_id"
-    return tidy(df.reset_index()).set_index("unit_id")
+    df = tidy(df.reset_index()).set_index("unit_id")
+    return apply_name_rule(df, texts) if texts is not None else df
+
+
+def apply_name_rule(df, texts):
+    """target_fedorov = 1 for labelled, not off-topic units whose text names Fedorov.
+    texts: Series unit_id -> text (the unit text only, not the context line)."""
+    df = df.copy()
+    named = texts.reindex(df.index).fillna("").str.contains(FEDOROV_NAME)
+    df.loc[named & df.on_topic.notna() & (df.on_topic != "no"), "target_fedorov"] = "1"
+    return df
+
+
+def unit_texts(ann_dir=ANN / "returned"):
+    """Text and context of all sample units, from both annotators' tables."""
+    frames = [pd.read_excel(ann_dir / f"annotation_{a}.xlsx", sheet_name=s, dtype=str)
+              for a in ANNOTATORS for s in ("posters", "comments")]
+    return pd.concat(frames).drop_duplicates("unit_id").set_index("unit_id")[["text", "context"]]
 
 
 def read_xlmr(path, key):
@@ -194,8 +219,7 @@ def main():
                 unresolved += 1
                 if f not in DERIVED:
                     todo.append({"unit_id": u, "source": src[u], "field": f, ANNOTATORS[0]: v1, ANNOTATORS[1]: v2, "final": ""})
-    texts = pd.concat([pd.read_excel(args.ann_dir / f"annotation_{ANNOTATORS[0]}.xlsx", sheet_name=s, dtype=str)
-                       for s in ("posters", "comments")]).set_index("unit_id")[["text", "context"]]
+    texts = unit_texts(args.ann_dir)
     td = pd.DataFrame(todo)
     if not td.empty:
         td["key"] = ~td.field.isin(KEY_FIELDS)
@@ -209,7 +233,9 @@ def main():
     systems = {}
     for d in sorted(args.llm_root.glob("sample_*")):
         if (d / "labels.jsonl").exists():
-            systems[d.name.removeprefix("sample_")] = read_llm(d / "labels.jsonl")
+            name = d.name.removeprefix("sample_")
+            systems[name] = read_llm(d / "labels.jsonl", texts.text)
+            systems[f"{name}_raw"] = read_llm(d / "labels.jsonl")
     if args.xlmr.exists():
         systems["xlmr"] = read_xlmr(args.xlmr, key)
     report.append(f"- systems: {', '.join(systems) or 'none yet'}")
