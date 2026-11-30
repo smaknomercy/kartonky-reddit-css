@@ -5,9 +5,13 @@ GDELT and Ukrainska Pravda (UP). Built to be compared with the Reddit and poster
 
 ## Output (team_outputs/news/, not in the repo)
 - `news_daily.csv`: `date, source, n_total, n_match, share` (`share = n_match / n_total`).
-  `source` is one of `gdelt_fedorov`, `gdelt_protest`, `pravda_fedorov`, `pravda_protest`.
-- `news_articles.csv`: `date, time, source, title, url`. A sample of headlines for labelling
-  events on charts, not a complete list (see limits).
+  `source` is one of `gdelt_fedorov`, `gdelt_protest`, `pravda_fedorov`, `pravda_protest`
+  (raw keyword match) and, after `pravda_relevance.py`, `pravda_fedorov_rel`, `pravda_protest_rel`
+  (relevant headlines, share of all page items) and `pravda_main_fedorov_rel`,
+  `pravda_main_protest_rel` (share of pravda.com.ua/news only), see below.
+- `news_articles.csv`: `date, time, source, title, url, is_relevant, topic, section`. A sample of
+  headlines for labelling events on charts, not a complete list (see limits). The last three
+  columns are described at the end of this file.
 
 ## Sources and how counts are made
 | | GDELT | Ukrainska Pravda |
@@ -56,10 +60,11 @@ GDELT volume and is not used.
 - **Politeness.** Own User-Agent with contact, 5 s pause between requests, only archive pages and headlines,
   no article texts stored.
 
-  ## Columns added to news_articles.csv
+## Columns added to news_articles.csv
 - `is_relevant`: for Pravda, manual check of protest-only headlines (21 of 54 were
   foreign or unrelated); Fedorov headlines are relevant unless about Ivan Fedorov (none found).
-  For GDELT rows it is only a title heuristic (name in the title, no Zaporizhzhia);
+  For GDELT rows it is only a title heuristic (name in the title; not Ivan or Denys Fedorov,
+  no Zaporizhzhia; recomputed by `fix_gdelt_relevance.py`);
   GDELT also matches on article text, so do not use it as a filter.
 - `topic`: `fedorov`, `protest` or `both` (the headline has both keyword groups).
 - `section`: Pravda site section (see below).

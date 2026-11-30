@@ -31,9 +31,11 @@ Kyiv Independent times are assumed to be Kyiv time: in UTC the first article wou
 later than its thread, which is impossible.
 
 Reading: Reddit follows publications, not rumours (the earlier daytime threads exist
-but rarely use the name, so the keyword series does not see them). Pravda is the first
-of our sources in both events, ahead of the Kyiv Independent by 13 and 20 minutes, but
-we only see Pravda headlines and GDELT, so "first" means first among our sources.
+but rarely use the name, so the keyword series does not see them). Among the trigger
+publications Pravda is first in both events, ahead of the Kyiv Independent by 13 and
+20 minutes (the earliest publication overall on 15 July is the Kyiv Independent's
+14:48 article, before the trigger). We only see Pravda headlines and GDELT, so "first"
+means first among our sources.
 
 ## 2. Link domains of threads about Fedorov
 
