@@ -7,6 +7,8 @@ Changes against the original sheet (the original file is not modified):
   - city names normalised (Франківськ -> Івано-Франківськ).
   - `confidence` recomputed from the source links with one rule (sheet `confidence_rule`);
     the original value is kept as `confidence_orig`.
+  - events added by the lead for 23-31.07 (timeline_additions.csv, same columns as the output minus
+    confidence) are appended; `origin` tells them apart (task_B / added_30.11).
 
 Rule:
   high   = a first-party account of the actor (e.g. Zelensky's Telegram for his own decision)
@@ -16,7 +18,7 @@ Rule:
 Outlets: Suspilne, Ukrainska Pravda (incl. Evropeiska / Ekonomichna / Zhyttia Pravda), Ukrinform, ...
 A Telegram or Facebook account counts as first-party only when its owner is named in the event.
 
-Input : ../team/team_outputs_2/context/timeline.xlsx
+Input : ../team/team_outputs_2/context/timeline.xlsx, ../team/team_outputs_2/context/timeline_additions.csv
 Output: ../team/team_outputs_2/context/timeline_v2.xlsx (sheets: timeline, confidence_rule)
 Usage : python scripts/context/timeline_v2.py [--src PATH] [--out PATH]
 """
@@ -76,6 +78,7 @@ def grade(row):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path, default=CTX / "timeline.xlsx")
+    ap.add_argument("--add", type=Path, default=CTX / "timeline_additions.csv")
     ap.add_argument("--out", type=Path, default=CTX / "timeline_v2.xlsx")
     args = ap.parse_args()
 
@@ -83,14 +86,21 @@ def main():
     t = t.rename(columns={"time (Kyiv)": "pub_time", "confidence": "confidence_orig"})
     t["date"] = pd.to_datetime(t["date"]).dt.strftime("%Y-%m-%d")
     t["pub_time"] = t["pub_time"].astype(str).str[:5]
+    t["origin"] = "task_B"
+    if args.add.exists():
+        add = pd.read_csv(args.add, dtype=str, keep_default_na=False).assign(origin="added_30.11")
+        print("added rows:", len(add))
+        t = pd.concat([t, add], ignore_index=True)
+    t["city"] = t["city"].replace("", pd.NA)
+    t = t.sort_values(["date", "pub_time"], kind="stable").reset_index(drop=True)
     t["city"] = t["city"].replace(CITY_FIX)
     t = pd.concat([t, t.apply(grade, axis=1)], axis=1)
     t = t[["date", "pub_time", "city", "event", "type", "source_url",
-           "confidence", "confidence_orig", "n_media", "first_party"]]
+           "confidence", "confidence_orig", "n_media", "first_party", "origin"]]
 
     print("rows:", len(t))
     print("\nconfidence, new vs original:")
-    print(pd.crosstab(t["confidence"], t["confidence_orig"], margins=True))
+    print(pd.crosstab(t["confidence"], t["confidence_orig"].fillna("(added)"), margins=True))
     print("\nby type:")
     print(pd.crosstab(t["type"], t["confidence"]))
     low = t[t["confidence"] == "low"]
