@@ -27,7 +27,7 @@ from theme import (BOLD, CONTEXT, GRID, GROUP_COLORS, GROUP_LABELS, GROUPS, INK,
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARES = ROOT / "data" / "analysis" / "rq2_corrected_all" / "shares.csv"
-FIG_NO = {"speech": 4, "targets": 5, "demands": 6, "tone": 9, "correction": 10}  # final numbers are set when the report is assembled
+FIG_NO = {"speech": 4, "targets": 5, "demands": 6, "tone": 10, "correction": 11}  # final numbers are set when the report is assembled
 POSTER, COMMENT = MARKER, INK
 N_TEST = "274 плакати і 274 коментарі"
 

@@ -24,7 +24,7 @@ from theme import BOLD, GRID, INK, INK2, MARKER, NB, SURFACE, WIDTH, apply, head
 ROOT = Path(__file__).resolve().parents[2]
 TOP = ROOT / "data" / "analysis" / "topics_v1"
 RQ2 = ROOT / "data" / "analysis" / "rq2_corrected_all" / "shares.csv"
-FIG_NO = {"daily": 7, "city": 8}  # final numbers are set when the report is assembled
+FIG_NO = {"daily": 8, "city": 9}  # final numbers are set when the report is assembled
 MIN_N = 50       # poster days below this are not shown
 CITIES = ["Київ", "Львів", "Харків", "Одеса", "Дніпро", "інші міста України"]
 

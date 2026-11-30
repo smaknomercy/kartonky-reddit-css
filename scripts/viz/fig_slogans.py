@@ -24,7 +24,7 @@ TABLET = "#dcc7a1"  # darker cardboard behind a slogan; no data sits on it
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "analysis" / "slogans"
-FIG_NO = 11  # final numbers are set when the report is assembled
+FIG_NO = 7  # final numbers are set when the report is assembled
 FAMILIES = {  # shown text: pattern on text_norm (lower case)
     "Поверніть Федорова": r"верніть федорова",
     "Сирського геть / у відставку": r"сирського (?:у відставку|геть)",
