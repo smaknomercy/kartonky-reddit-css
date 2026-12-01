@@ -3,10 +3,11 @@ One look for every HW4 chart (chosen 25.11 from variants A/B/C, see ai/chart_rev
 
 Rules
 - one chart = one message, at most ~6 labelled numbers; the rest goes to the note or the text
-- one font for everything: PT Sans (the report body uses it too). A handwritten title font was tried
+- one font for everything: Fixel Text by MacPaw / AlfaBravo, Ukrainian, SIL OFL (the report body uses it too;
+  replaced the Russian-made PT Sans on 01.12). A handwritten title font was tried
   (Caveat, Pangolin, Neucha, Amatic SC) and dropped on 25.11: it read as a sticker on a clean chart.
   The cardboard look comes from the kraft surface, the red marker and, on 1-2 key charts, a real
-  poster slogan quoted in PT Sans
+  poster slogan quoted in Fixel
 - flat kraft surface
 - red (MARKER) means "the protest days" in every chart; spring / ordinary weeks are gray (CONTEXT)
 - group colours (HW3 families, deepened for kraft) only where a group is a series (lines);
@@ -45,13 +46,32 @@ NB = " "
 PP = f"в.{NB}п."
 MINUS = "−"
 
-BOLD = fm.FontProperties(fname=FONTS / "PT_Sans-Web-Bold.ttf")
+BOLD = fm.FontProperties(fname=FONTS / "FixelText-Bold.ttf")
+
+
+# Fixel has no U+02BC (Ukrainian apostrophe) and no U+00A0 (no-break space): draw them as U+2019 and a plain
+# space, so data strings and NB/PP constants render without missing-glyph boxes (charts never auto-wrap).
+GLYPH_FIX = str.maketrans({"\u02bc": "\u2019", "\u00a0": " "})
+
+
+def _patch_text():
+    from matplotlib.text import Text
+    if getattr(Text.set_text, "_glyph_fix", False):
+        return
+    orig = Text.set_text
+
+    def set_text(self, s):
+        return orig(self, s.translate(GLYPH_FIX) if isinstance(s, str) else s)
+    set_text._glyph_fix = True
+    Text.set_text = set_text
 
 
 def apply():
-    fm.fontManager.addfont(str(FONTS / "PT_Sans-Web-Regular.ttf"))
+    _patch_text()
+    fm.fontManager.addfont(str(FONTS / "FixelText-Regular.ttf"))
+    fm.fontManager.addfont(str(FONTS / "FixelText-Bold.ttf"))
     mpl.rcParams.update({
-        "font.family": "PT Sans", "font.size": 8,
+        "font.family": "Fixel Text", "font.size": 8,
         "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
         "figure.dpi": 100, "savefig.dpi": 300,
         "axes.edgecolor": INK2, "axes.labelcolor": INK2, "axes.labelsize": 8,
@@ -70,21 +90,39 @@ def num(v, dec=1, sign=True):
 
 
 def header(fig, n, title, sub=None, top_in=0.3, size=13):
-    """'Рис. N ·' in grey, the finding in ink, both PT Sans bold; a one-line subtitle under it."""
+    """'Рис. N ·' in grey, the finding in ink, both Fixel bold; a one-line subtitle under it."""
     H = fig.get_figheight()
     y = 1 - top_in / H
     lab = fig.text(0.012, y, f"Рис.{NB}{n} ·", fontproperties=BOLD, fontsize=9.5, color=INK2,
                    va="baseline", ha="left")
     fig.canvas.draw()
     bb = lab.get_window_extent().transformed(fig.transFigure.inverted())
-    fig.text(bb.x1 + 0.008, y, title, fontproperties=BOLD, fontsize=size, color=INK, va="baseline", ha="left")
+    t = fig.text(bb.x1 + 0.008, y, title, fontproperties=BOLD, fontsize=size, color=INK, va="baseline", ha="left")
+    _fit(fig, t, size, min_size=10.5)
     if sub:
-        fig.text(0.012, y - 0.27 / H, sub, fontsize=8.5, color=INK2, va="baseline", ha="left")
+        st = fig.text(0.012, y - 0.27 / H, sub, fontsize=8.5, color=INK2, va="baseline", ha="left")
+        _fit(fig, st, 8.5, min_size=7.5)
+
+
+def _fit(fig, text, size, min_size, right=0.988):
+    """Shrink a one-line header text until it fits the figure width (Fixel runs wider than PT Sans).
+    Warns when even min_size does not fit: then the title itself should be shortened."""
+    while True:
+        fig.canvas.draw()
+        x1 = text.get_window_extent().transformed(fig.transFigure.inverted()).x1
+        if x1 <= right:
+            return
+        if size <= min_size:
+            print(f"WARNING: header does not fit even at {min_size} pt, shorten it: {text.get_text()!r}")
+            return
+        size = max(min_size, size - 0.25)
+        text.set_fontsize(size)
 
 
 def note(fig, text, bottom_in=0.1):
-    fig.text(0.012, bottom_in / fig.get_figheight(), text, fontsize=7.5, color=INK2, va="bottom", ha="left",
-             linespacing=1.35)
+    t = fig.text(0.012, bottom_in / fig.get_figheight(), text, fontsize=7.5, color=INK2, va="bottom", ha="left",
+                 linespacing=1.35)
+    _fit(fig, t, 7.5, min_size=7)
 
 
 def save(fig, name):

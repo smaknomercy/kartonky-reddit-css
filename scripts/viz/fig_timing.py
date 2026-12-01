@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import matplotlib.transforms as mtransforms
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -35,6 +36,7 @@ EVENTS = [
     ("2026-07-21", "звільнення Сирського", "21.07: Сирського\nзвільнено", 0.25, 190),
     ("2026-07-23", "Федоров відмовився", "23.07: Федоров\nвідмовляється\nвід інших посад", 0.25, 125),
 ]
+CITY_FROM, CITY_TO = pd.Timestamp("2026-07-16"), pd.Timestamp("2026-07-22")  # timeline is detailed up to 22.07
 SLOGAN = ("Військові немають ні канікул ні ротацій", "плакат, Львів, 18.07\n(орфографію збережено)")  # verbatim, reliable date
 
 
@@ -66,14 +68,19 @@ def load():
         assert len(row) == 1, (date, pat, len(row))
         events.append((pd.Timestamp(f"{date} {row.pub_time.iloc[0]}"), label, dx, y))
     n_exif = int((r.date_source == "exif").sum())
-    return reddit, posters, events, n_all, n_rel, n_exif
+    # street intensity from the timeline: distinct cities with a protest report per day (lower bound)
+    pr = t[(t["type"] == "протест") & t.city.notna()]
+    cities = pr.groupby(pd.to_datetime(pr.date)).city.nunique()
+    cities = cities[(cities.index >= CITY_FROM) & (cities.index <= CITY_TO)]
+    return reddit, posters, events, n_all, n_rel, n_exif, cities
 
 
 def timing():
-    reddit, posters, events, n_all, n_rel, n_exif = load()
-    fig = plt.figure(figsize=(WIDTH, 4.6))
-    top = fig.add_axes([0.075, 0.47, 0.9, 0.34])
-    bot = fig.add_axes([0.075, 0.2, 0.9, 0.21], sharex=top)
+    reddit, posters, events, n_all, n_rel, n_exif, cities = load()
+    H = 5.05  # inches; 0.45 in more than before for the row of city counts under the dates
+    fig = plt.figure(figsize=(WIDTH, H))
+    top = fig.add_axes([0.075, 2.61 / H, 0.9, 1.56 / H])
+    bot = fig.add_axes([0.075, 1.37 / H, 0.9, 0.97 / H], sharex=top)
     mid = {d: x_of(d) + 0.5 for d in posters.index}
 
     # Reddit
@@ -121,13 +128,23 @@ def timing():
     ticks = pd.date_range(START, END, freq="3D")
     bot.set_xticks([mid[d] for d in ticks], [d.strftime("%d.%m") for d in ticks])
 
+    # row under the dates: cities with protests per day, from the timeline
+    row = mtransforms.blended_transform_factory(bot.transData, fig.transFigure)
+    y_row = 0.95 / H
+    for d, n in cities.items():
+        bot.text(mid[d], y_row, str(n), transform=row, fontsize=8, fontproperties=BOLD, color=INK,
+                 ha="center", va="center", clip_on=False)
+    bot.text(mid[CITY_FROM] - 0.7, y_row, "міст з акціями:", transform=row, fontsize=7.5, color=INK2,
+             ha="right", va="center", clip_on=False)
+
     header(fig, FIG_NO, "Reddit на піку вже 16.07, у перший день акцій",
            "Згадки Федорова на Reddit і плакати з надійною датою за днями, 10–31 липня 2026 року, час київський",
            size=12.5)
     note(fig, f"Reddit: коментарі зі згадкою Федорова на 10{NB}тис. усіх коментарів восьми сабредітів за київську добу.\n"
               f"Плакати: {n_rel} з {n_all:,} мають надійну дату, з них {n_exif} за EXIF, решта за датою акції, яку вказав автор фото.\n".replace(f"{n_all:,}", f"{n_all:,}".replace(",", NB))
               + "EXIF-датовані плакати піку 18.07 не мають, а архів запустили 19.07, тож цей пік може частково відбивати сам архів.\n"
-              "Повторні завантаження відкинуто. Пунктир: час першої публікації про подію (хронологія, додаток).")
+              "Повторні завантаження відкинуто. Пунктир: час першої публікації про подію (хронологія, додаток).\n"
+              f"Міст з акціями: різні міста з репортажами про акції в хронології (нижня межа); після {CITY_TO:%d.%m} хронологія неповна.")
     return save(fig, "timing")
 
 

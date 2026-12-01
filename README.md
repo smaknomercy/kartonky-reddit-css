@@ -74,7 +74,7 @@ data collected for the course stays within the course.
 | 11. H2: change of tone vs the spring baseline (day bootstrap, placebo windows) and the gap between comments about Fedorov and other comments (thread bootstrap) | `scripts/sentiment/h2_did.py`, `h2_gap.py` | `data/sentiment/xlmr_v1/h2/` |
 | 12. LLM labelling with the annotation scheme (Claude API, sync or Message Batches) and validation against the annotators | `scripts/labeling/llm_label.py`, `validate.py` | `data/labels/llm_v1/` |
 | 13. RQ2: posters vs comments for every label (cluster bootstrap CIs, chi-square, Cohen's w) | `scripts/analysis/rq2_compare.py` | `data/analysis/rq2_<scope>/` |
-| 14. Report charts: one theme for all charts (PT Sans, kraft background, one red marker) | `scripts/viz/theme.py`, `fig_*.py` | `reports/figures/hw4/` |
+| 14. Report charts: one theme for all charts (Fixel Text, kraft background, one red marker) | `scripts/viz/theme.py`, `fig_*.py` | `reports/figures/hw4/` |
 
 Every step writes a log with counts, so each number above can be traced.
 
@@ -156,7 +156,7 @@ scripts/
   sentiment/                 xlm-roberta scores, H2 (tone vs baseline, Fedorov gap)
   analysis/                  RQ2 (posters vs comments)
   viz/                       chart theme and report figures
-assets/fonts/                PT Sans (SIL OFL), used in every chart
+assets/fonts/                Fixel Text by MacPaw (SIL OFL), used in every chart
 prompts/                     annotation guide (also the LLM labelling prompt)
 notebooks/                   exploration (H2) and EDA (H3)
 reports/
