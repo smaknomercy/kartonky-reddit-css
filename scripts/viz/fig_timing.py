@@ -89,7 +89,7 @@ def timing():
     pk = reddit.idxmax()
     top.plot(mid[pk], reddit[pk], "o", ms=3.5, color=INK, zorder=4)
     top.text(mid[pk] - 0.35, reddit[pk], f"16.07: {reddit[pk]:.0f}", fontproperties=BOLD, fontsize=9, color=INK,
-             ha="right", va="center")
+             ha="right", va="center", zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
     top.set_ylim(0, 310)
     top.set_yticks([0, 100, 200, 300], ["0", "100", "200", "300"])
     top.text(0, 322, f"Reddit: згадок Федорова на 10{NB}тис. коментарів", fontsize=8, color=INK2, ha="left",
@@ -99,7 +99,7 @@ def timing():
     bot.bar([mid[d] for d in posters.index], posters.values, width=0.72, color=MARKER, lw=0, zorder=3)
     pp = posters.idxmax()
     bot.text(mid[pp] + 0.45, posters[pp] - 6, f"18.07: {posters[pp]}", fontproperties=BOLD, fontsize=9,
-             color=MARKER, ha="left", va="center")
+             color=MARKER, ha="left", va="center", zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
     bot.set_ylim(0, 270)
     bot.set_yticks([0, 100, 200], ["0", "100", "200"])
     bot.text(0, 282, "Вулиця: плакатів з надійною датою на день", fontsize=8, color=INK2, ha="left", va="bottom")

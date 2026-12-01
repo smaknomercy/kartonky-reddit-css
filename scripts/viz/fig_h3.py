@@ -60,9 +60,10 @@ def panel(ax, ev, h):
     w1 = g[first & (g.x > 0)]
     pk = w1.loc[w1.fed.idxmax()]
     ax.text(pk.x, pk.fed + 2, f"{pk.fed} о {pk.hour:%H}:00", fontproperties=BOLD, fontsize=8.5, color=INK,
-            ha="center", va="bottom")
+            ha="center", va="bottom", zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
     ax.axhline(WAVE, color=INK2, lw=0.5, ls=(0, (3, 2)), zorder=2)
-    ax.text(X1, WAVE + 1.5, f"поріг хвилі: {WAVE} за годину", fontsize=7.5, color=INK2, ha="right", va="bottom")
+    ax.text(X0 + 0.3, WAVE - 1.5, f"поріг хвилі: {WAVE} за годину", fontsize=7.5, color=INK2, ha="left", va="top",
+            zorder=4)  # left, under the line: bars there stay low and the peak label above stays clear
     ax.axvline(0, color=INK2, lw=0.5, alpha=0.7, ls=(0, (1.5, 2)), zorder=0)
 
     # minute strip: article, first big thread, first wave hour
@@ -82,9 +83,11 @@ def panel(ax, ev, h):
     ins.plot(m_thr, 0.18, "o", ms=5.5, color=INK, clip_on=False)
     ins.plot([m_wave, m_wave], [0.02, 0.36], color=INK, lw=1.8, clip_on=False)
     ins.text(0, 0.5, f"стаття\nУП {a0[-5:]}", fontsize=7.5, color=INK2, ha="center", va="bottom", linespacing=1.1)
-    ins.text(m_thr, 0.5, f"тред\n+{m_thr}{NB}хв", fontsize=7.5, color=INK, fontproperties=BOLD, ha="center",
-             va="bottom", linespacing=1.1)
-    ins.text(m_wave, 0.5, f"хвиля\n{wave:%H}:00", fontsize=7.5, color=INK, ha="center", va="bottom", linespacing=1.1)
+    close = m_wave - m_thr < 25  # labels would touch: push them apart around the gap
+    ins.text(m_thr + (4 if close else 0), 0.5, f"тред\n+{m_thr}{NB}хв", fontsize=7.5, color=INK, fontproperties=BOLD,
+             ha="right" if close else "center", va="bottom", linespacing=1.1)
+    ins.text(m_wave - (3 if close else 0), 0.5, f"хвиля\n{wave:%H}:00", fontsize=7.5, color=INK,
+             ha="left" if close else "center", va="bottom", linespacing=1.1)
     ki = e["articles"][1][0]
     ins.plot(minutes(a0, ki), 0.18, "D", ms=3.5, color=CONTEXT, alpha=0.6, clip_on=False)
     ins.text(100, 0.18, f"{sub}, {nc} коментарів,\nпосилання на Kyiv Independent", fontsize=7.5,
@@ -93,7 +96,7 @@ def panel(ax, ev, h):
     ax.text(X0, 104, e["title"], fontproperties=BOLD, fontsize=9.5, color=INK, ha="left", va="bottom")
     ax.set_xlim(X0, X1)
     ax.set_ylim(0, 100)
-    ax.set_yticks([0, 20, 40, 60], ["0", "20", "40", "60"])
+    ax.set_yticks([0, 20, 40], ["0", "20", "40"])  # no 60 gridline: it would cut through the minute strip
     ax.yaxis.grid(True)
     ax.tick_params(axis="y", labelsize=8, colors=INK2)
     ax.spines["left"].set_visible(False)

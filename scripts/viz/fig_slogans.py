@@ -81,12 +81,12 @@ def slogans():
            f"Меми й поп-культура:\n{rq2[('reference', 'meme_popculture', 'poster')] * 100:.0f}% плакатів і "
            f"{rq2[('reference', 'meme_popculture', 'comment')] * 100:.0f}% коментарів")
     fig.text(0.72, 0.42, box, fontsize=8.5, color=INK, va="top", ha="left", linespacing=1.3)
-    fig.text(0.72, 0.205, "з поправкою на ручну\nрозмітку; люди між собою\nузгоджені слабко (каппа 0,3–0,4)", fontsize=7.5,
+    fig.text(0.72, 0.205, "з поправкою за ручною\nрозміткою; анотатори узгоджені\nслабко (іронія: каппа 0,35–0,43)", fontsize=7.5,
              color=INK2, va="top", ha="left", linespacing=1.3)
     r0 = df.iloc[0]
-    header(fig, FIG_NO, f"«{r0.slogan}» написали на {r0.posters} плакатах у {r0.cities} містах",
-           f"Десять гасел, які найчастіше повторювались на різних плакатах; {r0.posters} плакатів становлять "
-           f"{num(r0.posters / n_all * 100, 1, sign=False)}% з {n_all:,}".replace(f"{n_all:,}", f"{n_all:,}".replace(",", NB)),
+    header(fig, FIG_NO, f"Навіть найчастіше гасло є лише на {num(r0.posters / n_all * 100, 1, sign=False)}% плакатів",
+           f"Десять найчастіших гасел; «{r0.slogan}»: {r0.posters} з {n_all:,} плакатів, {r0.cities} міст"
+           .replace(f"{n_all:,}", f"{n_all:,}".replace(",", NB)),
            size=12.5)
     note(fig, "Варіанти написання одного гасла об'єднано; один плакат може містити кілька гасел. «Вирніт» трапляється як окремий,\n"
               "характерно написаний варіант, тому показаний окремо. Повторні завантаження відкинуто.\n"

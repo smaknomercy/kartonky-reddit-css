@@ -59,7 +59,7 @@ def dumbbell(ax, rows, s, labelled=(), names_at=0, dy=0.1, off=0.3):
                 txt = pct(r.corrected) if i != names_at else f"{name} {pct(r.corrected)}"
                 bold = (f, c) in labelled
                 near0 = r.corrected * 100 < 3  # keep the label off the row names
-                ax.text(r.corrected * 100 + (0.8 if near0 else 0), y + d, txt, ha="left" if near0 else "center",
+                ax.text(r.corrected * 100 + (0.45 if near0 else 0), y + (d * 0.55 if near0 else d), txt, ha="left" if near0 else "center",
                         va=va, fontsize=8.5 if bold else 8, color=col, fontproperties=BOLD if bold else None, zorder=4)
     ax.set_yticks(range(n), [r[0] for r in rows][::-1])
     ax.set_ylim(-0.75, n - 0.25)
@@ -89,10 +89,10 @@ def speech(s):
     ax.annotate("Міняйте полонених,\nа не Федорова!", xy=(d + 2.2, y0 + 0.1), xytext=(41, y0 - 0.05),
                 fontsize=12, color=INK, fontproperties=BOLD, va="center", ha="left", linespacing=1.1,
                 arrowprops=dict(arrowstyle="-", color=INK, lw=0.6, shrinkA=3, shrinkB=2))
-    ax.text(41, y0 - 1.02, "плакат, Київ, 16.07.2026; найчастіше\nгасло архіву (15 плакатів)", fontsize=7.5,
+    ax.text(41, y0 - 1.02, "плакат, Київ, 16.07.2026; гасло\nна 31 плакаті в 16 містах (рис. 7)", fontsize=7.5,
             color=INK2, ha="left", va="center", linespacing=1.25)
     header(fig, FIG_NO["speech"], "Більшість плакатів вимагає чи закликає, половина коментарів обговорює",
-           "Головний тип висловлювання тексту: частка текстів на тему, з поправкою на ручну розмітку, 95% ДІ", size=12)
+           "Головний тип висловлювання тексту: частка текстів на тему, з поправкою за ручною розміткою, 95% ДІ", size=12)
     note(fig, "Плакати: 3 721 унікальний текст архіву Kartonky. Коментарі: 13 786 коментарів 8 сабредітів зі згадкою Федорова\n"
               f"в тексті або в заголовку треду, 1.07–31.08.2026. Один головний тип на текст (сума 100%, «інше» 3–4% не показано);\n"
               f"будь-яку вимогу, зокрема в обуренні чи заклику, містять 43% плакатів (рис.{NB}{FIG_NO['correction']}).\n"
@@ -111,7 +111,7 @@ def targets(s):
     ax.text(max(p.ci_hi, q.ci_hi) * 100 + 1.2, 1, f"{pct(p.corrected)} і {pct(q.corrected)}:\nрізниця в межах похибки",
             ha="left", va="center", fontsize=7.5, color=INK2, linespacing=1.25)
     header(fig, FIG_NO["targets"], "Сирського плакати називають удвічі частіше, Зеленського втричі рідше",
-           "Частка текстів, де людина є адресатом або предметом розмови, з поправкою на ручну розмітку, 95% ДІ", size=12.5)
+           "Частка текстів, де людина є адресатом або предметом розмови, з поправкою за ручною розміткою, 95% ДІ", size=12.5)
     note(fig, "Текст може мати кількох адресатів. Плакати: 3 721 унікальний текст; коментарі: 13 786, відібрані за згадкою Федорова\n"
               "в тексті або в заголовку треду, тож порівняння щодо Федорова зміщене відбором. Інші адресати («система», уряд,\n"
               f"Росія) у додатку. Поправка: {N_TEST} ручної розмітки.")
@@ -131,7 +131,7 @@ def demands(s):
                                     ("demand_main", "elections")})
     x_axis(ax, 20, 5, lo=-0.8, hi=21)
     header(fig, FIG_NO["demands"], "Вулиця вимагає звільнити Сирського і повернути Федорова, Reddit майже ні",
-           "Головна вимога тексту: частка текстів на тему, з поправкою на ручну розмітку, 95% ДІ", size=12)
+           "Головна вимога тексту: частка текстів на тему, з поправкою за ручною розміткою, 95% ДІ", size=12)
     note(fig, "Хоч якусь вимогу містять 43% плакатів і 7% коментарів; тексти без вимоги не показано. Обмін полонених окремим\n"
               "класом не виділяли (52 плакати, здебільшого «Міняйте полонених, а не Федорова!»). Плакати: 3 721 унікальний текст;\n"
               f"коментарі: 13 786, відібрані за згадкою Федорова (у тексті чи заголовку треду). Поправка: {N_TEST}\nручної розмітки.")
@@ -150,7 +150,7 @@ def tone(s):
         ax.hlines(y, r.ci_lo * 100, r.ci_hi * 100, color=col, lw=1.4, zorder=2)
         ax.plot(r.corrected * 100, y, "o", color=col, ms=7, mec=SURFACE, mew=1.2, zorder=3)
         ax.text(r.ci_hi * 100 + 1.5, y, pct(r.corrected), ha="left", va="center", fontsize=9, color=col,
-                fontproperties=BOLD)
+                fontproperties=BOLD, zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
     ax.set_yticks(range(n), [r[0] for r in rows][::-1])
     for t, (_, src, _) in zip(ax.get_yticklabels()[::-1], rows):
         if src in ("poster", "comment"):
@@ -164,10 +164,10 @@ def tone(s):
     pp_ = lambda v: f"{v * 100:+.0f}".replace("-", "−")  # noqa: E731
     lo_, hi_ = s.loc[("sentiment", "negative", "comment_intl")].corrected, s.loc[("sentiment", "negative", "comment_ua")].corrected
     header(fig, FIG_NO["tone"], f"Плакати негативніші за кожну групу Reddit: 68% проти {lo_ * 100:.0f}–{pct(hi_)}",
-           "Частка текстів на тему з негативною тональністю, з поправкою на ручну розмітку, 95% ДІ", size=12.5)
+           "Частка текстів на тему з негативною тональністю, з поправкою за ручною розміткою, 95% ДІ", size=12.5)
     note(fig, f"Найменша різниця, плакати мінус українські спільноти: {pp_(d.corrected)} {PP} [{pp_(d.ci_lo)}; {pp_(d.ci_hi)}]. "
-              "Порядок груп Reddit між\nсобою не встановлено: інтервали перетинаються (поправка в групі спирається на ~90 текстів ручної розмітки).\n"
-              "Коментарі зі згадкою Федорова, 1.07–31.08.2026. Тональність визначала LLM; xlm-roberta відкинуто після перевірки (додаток).")
+              f"Українські спільноти\nнегативніші за міжнародні: +22 {PP} [+4; +42] (поправка в групі спирається приблизно на 90 текстів ручної розмітки).\n"
+              "Коментарі зі згадкою Федорова, 1.07–31.08.2026. Тональність визначала LLM; XLM-RoBERTa відкинуто після перевірки (додаток Г).")
     return save(fig, "rq2_tone")
 
 
@@ -220,7 +220,7 @@ def correction(s):
     ax.plot(1.165, yh, "o", color=INK, ms=5, transform=tr, clip_on=False)
     ax.text(1.27, yh, "після", transform=tr, ha="right", va="center", fontsize=7.5, color=INK2)
     header(fig, FIG_NO["correction"], "Поправка діє в обидва боки: вимог на плакатах більше, «системи» менше",
-           "Частка текстів за LLM (сірим) і після поправки на ручну розмітку, з 95% довірчим інтервалом", size=12.5)
+           "Частка текстів за LLM (сірим) і після поправки за ручною розміткою, з 95% довірчим інтервалом", size=12.5)
     note(fig, f"Сім найбільших поправок (від 7{NB}{PP}) серед показників звіту; доповнювальні класи («вимоги немає», «не згадано»)\n"
               f"не показано. Поправка: частка LLM на корпусі плюс середня різниця «люди мінус LLM» на {N_TEST}\n"
               "ручної розмітки (prediction-powered inference, Angelopoulos et al., 2023). ДІ: бутстреп корпусу (по тредах) і розмітки.")

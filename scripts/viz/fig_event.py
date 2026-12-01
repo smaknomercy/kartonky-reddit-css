@@ -48,7 +48,7 @@ def event_study():
         return dis.set_index("day").rate[day]
 
     ax.text(1.8, pk.peak_rate, f"16.07: {pk.peak_rate:.0f}", fontsize=8.5, color=INK, fontproperties=BOLD, va="center")
-    ax.text(3.2, 175, "звільнення\n15.07.2026", fontsize=8.5, color=INK, fontproperties=BOLD, va="center",
+    ax.text(3.2, 210, "звільнення\n15.07.2026", fontsize=8.5, color=INK, fontproperties=BOLD, va="center",
             linespacing=1.15)
     ax.text(-12.5, 30, f"призначення\n14.01.2026: пік {num(pa.peak_rate, 1, sign=False)}", fontsize=8.5, color=INK2,
             va="center", linespacing=1.15)
@@ -57,7 +57,7 @@ def event_study():
     ax.annotate("21–22.07: шостий-сьомий день протестів,\n21.07 зустріч Зеленського з Федоровим", xy=(7, at(7)),
                 xytext=(10, 150), fontsize=7.5, color=INK2, va="center", linespacing=1.25,
                 arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=3))
-    ax.annotate("19.08: Федоров закликає\nдо виборів", xy=(35, at(35)), xytext=(30, 215), fontsize=7.5,
+    ax.annotate("19.08: сплеск після заклику\nФедорова до виборів (18.08, 22:03)", xy=(35, at(35)), xytext=(24, 215), fontsize=7.5,
                 color=INK2, va="center", linespacing=1.25,
                 arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6, shrinkA=2, shrinkB=3))
     ax.set_xlim(-13, 45)
@@ -68,11 +68,12 @@ def event_study():
     ax.text(-13, 318, f"згадок на 10{NB}тис. коментарів", fontsize=7.5, color=INK2, ha="left", va="bottom")
     ax.yaxis.grid(True)
     ax.tick_params(axis="y", labelsize=8, colors=INK2)
-    header(fig, FIG_NO, "Звільнення: майже в 30 разів більше уваги Reddit, ніж призначення",
+    header(fig, FIG_NO, "Звільнення: на порядок більше уваги Reddit, ніж призначення",
            f"Коментарі зі згадкою Федорова на 10{NB}тис. коментарів восьми сабредітів, за днями від події", size=12)
     note(fig, "День 0: 14.01.2026 (Верховна Рада призначила Федорова міністром оборони) і 15.07.2026 (звільнення, увечері).\n"
               f"Увага: сума за дні 0–30 понад рівень до події (дні −13…−4), згадок на 10{NB}тис. × днів; "
-              f"{thousands(exd)} / {thousands(exa)} ≈ {exd / exa:.0f}. Пік: {pk.peak_rate:.0f} проти {num(pa.peak_rate, 1, sign=False)}.")
+              f"{thousands(exd)} / {thousands(exa)} ≈ {exd / exa:.0f}. Пік: {pk.peak_rate:.0f} проти {num(pa.peak_rate, 1, sign=False)}.\n"
+              "Січневий рівень дуже низький, тож відношення неточне; надійний порядок величини. Липнева увага включає й протести.")
     return save(fig, "event_study")
 
 

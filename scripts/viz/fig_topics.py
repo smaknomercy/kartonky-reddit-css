@@ -66,11 +66,12 @@ def daily():
         last_r, first_p = r.iloc[-1], p.iloc[0]
         ax.text(last_r.date + pd.Timedelta(hours=10), last_r.share_adj * 100, "коментарі", color=INK, fontsize=8.5,
                 fontproperties=BOLD, va="center", ha="left")
-        ax.text(first_p.date - pd.Timedelta(hours=9), first_p.share_adj * 100, "плакати", color=MARKER, fontsize=8.5,
+        ax.text(first_p.date - pd.Timedelta(hours=9), first_p.share_adj * 100 + (4 if k == 1 else 0), "плакати", color=MARKER, fontsize=8.5,
                 fontproperties=BOLD, va="center", ha="right")
-        marks = [(p.iloc[0], 1), (p.iloc[-1], 1)] if k == 0 else [(p.iloc[0], -1), (p.loc[p.share_adj.idxmax()], 1)]
-        for x, up in marks:
-            ax.text(x.date + pd.Timedelta(hours=7), x.share_adj * 100 + 3 * up, f"{x.share_adj * 100:.0f}%", color=MARKER,
+        # (point, direction, extra offset): labels go where the comments line is not
+        marks = [(p.iloc[0], 1, 0), (p.iloc[-1], -1, 2)] if k == 0 else [(p.iloc[0], -1, 4), (p.loc[p.share_adj.idxmax()], 1, 0)]
+        for x, up, extra in marks:
+            ax.text(x.date + pd.Timedelta(hours=7), x.share_adj * 100 + (3 + extra) * up, f"{x.share_adj * 100:.0f}%", color=MARKER,
                     fontsize=8, fontproperties=BOLD, va="bottom" if up > 0 else "top", ha="left")
         ax.axvline(pd.Timestamp("2026-07-15 21:00"), color=INK2, lw=0.6, ls=(0, (2, 2)), zorder=0)
         ax.axvline(pd.Timestamp("2026-07-21"), color=INK2, lw=0.6, ls=(0, (2, 2)), zorder=0)
@@ -85,13 +86,13 @@ def daily():
                  va="top", linespacing=1.2)
     axes[0].text(pd.Timestamp("2026-07-21 02:00"), 77, "21.07: зустріч Зеленського\nз Федоровим", fontsize=7.5,
                  color=INK2, va="top", linespacing=1.2)
-    header(fig, FIG_NO["daily"], "Вулиця перемкнулась з Федорова на Сирського, Reddit говорив про обох",
-           "Частка текстів, де людина є адресатом або предметом розмови, з поправкою на ручну розмітку, 95% ДІ", size=12.5)
+    header(fig, FIG_NO["daily"], "За кілька днів вулиця перемкнулась з Федорова на Сирського",
+           "Частка текстів, де людина є адресатом або предметом розмови, з поправкою за ручною розміткою, 95% ДІ", size=12.5)
     shown = d[(d.source == "poster") & (d.n >= MIN_N)].drop_duplicates("date")
-    note(fig, f"Плакати: лише з надійною датою, дні з ≥{MIN_N} плакатами (16–20.07, {int(shown.n.sum())} плакатів); "
+    note(fig, f"Плакати на тему: лише з надійною датою, дні з ≥{MIN_N} плакатами (16–20.07, {int(shown.n.sum())} плакатів); "
               f"решту днів (≤26 плакатів) не показано.\n"
-              "Коментарі: зі згадкою Федорова в тексті або в заголовку треду, 2026 рік. Поправка однакова для всіх днів (припущення),\n"
-              "тож порівнювати варто зміну в часі, а не точні рівні.")
+              "Коментарі відібрано за згадкою Федорова в тексті або в заголовку треду, тож його частка на Reddit не може сильно впасти.\n"
+              "Поправка однакова для всіх днів (припущення), тож порівнювати варто зміну в часі, а не точні рівні.")
     return save(fig, "topics_daily")
 
 
@@ -121,7 +122,9 @@ def city():
             ax.hlines(y, r.lo * 100, r.hi * 100, color=MARKER, lw=1.2, alpha=0.9, zorder=2)
             ax.plot(r.share_adj * 100, y, "o", color=MARKER, ms=5.5, mec=MARKER, mew=0, zorder=3)
             if city_name in ext:
-                ax.text(r.hi * 100 + 2, y, f"{r.share_adj * 100:.0f}%", fontsize=8, color=MARKER,
+                ax.text(r.hi * 100 + 1.5, y, f"{r.share_adj * 100:.0f}%", zorder=5,
+                        fontsize=8, color=MARKER,  # the box masks a dashed reference line behind the label
+                        bbox=dict(boxstyle="square,pad=0.1", fc=SURFACE, ec="none"),
                         fontproperties=BOLD, va="center")
         ax.set_ylim(-0.6, n - 0.2)
         labels = [f"{cn} · {int(nn[cn]):,}".replace(",", NB) for cn in CITIES]
@@ -133,7 +136,7 @@ def city():
         ax.text(0, 1.1, title, transform=ax.transAxes, fontsize=9, color=INK, fontproperties=BOLD, va="bottom")
     big = c[c.topic == "has_demand=1"].set_index("city_grp").share_adj.reindex(CITIES[:5]) * 100
     header(fig, FIG_NO["city"], f"У кожному великому місті вимогу містять {big.min():.0f}–{big.max():.0f}% плакатів, у Reddit "
-           f"{ref[('has_demand=1', 'comment')] * 100:.0f}%", "Частка плакатів на тему за містом, з поправкою на ручну розмітку, 95% ДІ; біля міста кількість плакатів", size=12.5)
+           f"{ref[('has_demand=1', 'comment')] * 100:.0f}%", "Частка плакатів на тему за містом, з поправкою за ручною розміткою, 95% ДІ; біля міста кількість плакатів", size=12.5)
     note(fig, "П'ять міст з найбільшою кількістю плакатів; усі плакати з текстом, будь-яка дата, повторні завантаження відкинуто\n"
               "(без міста й закордонних). Пунктир: усі плакати і коментарі Reddit (рис. 4–6). Поправка однакова для всіх міст.\n"
               "Найбільша різниця між містами: Сирського згадують 36% плакатів у Дніпрі й 15% в Одесі.".replace("'", "ʼ"))
