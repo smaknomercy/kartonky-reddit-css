@@ -72,7 +72,7 @@ data collected for the course stays within the course.
 | 9. Extra months: the same extraction and cleaning for Mar–Jun (baseline) and Jan–Feb, with checksums | `scripts/reddit/baseline_pass.sh [months] [tag]` | `data/reddit_raw_<tag>/`, `data/clean_<tag>/` |
 | 10. Sentiment: cardiffnlp/twitter-xlm-roberta-base-sentiment on a day sample (≤60 comments per subreddit per day), all comments about Fedorov and all poster texts | `scripts/sentiment/score_xlmr.py`, `unit_meta.py` | `data/sentiment/xlmr_v1/` |
 | 11. H2: change of tone vs the spring baseline (day bootstrap, placebo windows) and the gap between comments about Fedorov and other comments (thread bootstrap) | `scripts/sentiment/h2_did.py`, `h2_gap.py` | `data/sentiment/xlmr_v1/h2/` |
-| 12. LLM labelling with the annotation scheme (Claude API, sync or Message Batches) and validation against the annotators | `scripts/labeling/llm_label.py`, `validate.py` | `data/labels/llm_v1/` |
+| 12. LLM labelling with the annotation scheme (Claude API, sync or Message Batches) and validation against the annotators; robustness check on the 600-unit sample with a non-Claude model (Gemini 4 Hydrogen via Antigravity CLI, `--backend agy`) | `scripts/labeling/llm_label.py`, `validate.py` | `data/labels/llm_v1/`, `data/labels/validation_v1/` |
 | 13. RQ2: posters vs comments for every label (cluster bootstrap CIs, chi-square, Cohen's w) | `scripts/analysis/rq2_compare.py` | `data/analysis/rq2_<scope>/` |
 | 14. Report charts: one theme for all charts (Fixel Text, kraft background, one red marker) | `scripts/viz/theme.py`, `fig_*.py` | `reports/figures/hw4/` |
 
