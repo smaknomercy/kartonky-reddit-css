@@ -17,6 +17,10 @@ Backends
           Two steps: submit (writes batches.json next to labels.jsonl), then collect (appends to
           labels.jsonl in the same format as api). Without --yes, submit only prints the plan and
           the cost estimate. Units in a batch that is not collected yet are not submitted again.
+  agy   : Antigravity CLI `agy -p` (Gemini models, Google AI Pro login, no API key). Robustness check
+          with a non-Claude model family on the sample. agy has no system-prompt flag, so the same
+          system prompt and the unit go in one prompt after a one-line preamble (AGY_PREAMBLE);
+          the same schema is enforced with --json-schema. Model slugs: `agy models`.
 
 Output: data/labels/llm_v1/<scope>_<model>/
   labels.jsonl       one line per call: unit_id, labels, usage, error
@@ -31,6 +35,7 @@ Usage
   python scripts/labeling/llm_label.py --scope all --model claude-haiku-5-5 --backend batch --limit 2000
   python scripts/labeling/llm_label.py --scope all --model claude-haiku-5-5 --backend batch --limit 2000 --yes
   python scripts/labeling/llm_label.py --scope all --model claude-haiku-5-5 --backend batch --collect
+  python scripts/labeling/llm_label.py --scope sample --model <slug from `agy models`> --backend agy --limit 5
 """
 import argparse
 import hashlib
@@ -153,6 +158,32 @@ def call_cli(model, prompt_path, schema_json, msg, workdir, effort):
     if res.get("is_error") or labels is None:
         raise RuntimeError(f"no structured output: {str(res.get('result'))[:300]}")
     meta = {k: res.get(k) for k in ("total_cost_usd", "usage", "modelUsage", "duration_ms", "num_turns")}
+    return labels, meta
+
+
+AGY_PREAMBLE = ("Це одне завдання розмітки. Не використовуй інструментів, файлів чи пошуку: "
+                "розміть текст нижче за інструкцією й відповідай лише за схемою JSON.\n\n")
+
+
+def call_agy(model, system, schema_json, msg, workdir, effort):
+    # The unit runs in an empty cwd with the terminal sandbox on; a tool call that needs approval
+    # is soft-denied, and num_turns > 1 in the output would show that the agent tried one.
+    prompt = AGY_PREAMBLE + system + "\n# Одиниця для розмітки\n\n" + msg
+    cmd = ["agy", "-p", prompt, "--model", model, "--output-format", "json",
+           "--json-schema", schema_json, "--sandbox", "--print-timeout", "4m"]
+    if effort:
+        cmd += ["--effort", effort]
+    p = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300, cwd=workdir)
+    lines = [ln for ln in p.stdout.splitlines() if ln.lstrip().startswith("{")]
+    try:
+        res = json.loads(lines[-1])
+    except (IndexError, json.JSONDecodeError):
+        raise RuntimeError(f"exit {p.returncode}: {(p.stderr or p.stdout).strip()[:300]}")
+    labels = res.get("structured_output")
+    if res.get("status") != "SUCCESS" or not isinstance(labels, dict):
+        raise RuntimeError(f"status {res.get('status')}: {str(res.get('error') or res.get('response'))[:300]}")
+    meta = {"usage": res.get("usage"), "num_turns": res.get("num_turns"),
+            "duration_ms": round((res.get("duration_seconds") or 0) * 1000)}
     return labels, meta
 
 
@@ -338,11 +369,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scope", choices=["sample", "all"], default="sample")
     ap.add_argument("--model", required=True, help="full model id, e.g. claude-haiku-5-5")
-    ap.add_argument("--backend", choices=["cli", "api", "batch"], default="api")
+    ap.add_argument("--backend", choices=["cli", "api", "batch", "agy"], default="api")
     ap.add_argument("--yes", action="store_true", help="batch: really submit (without it: plan and cost only)")
     ap.add_argument("--collect", action="store_true", help="batch: fetch finished batches into labels.jsonl")
     ap.add_argument("--batch-size", type=int, default=5000, help="batch: max requests per batch")
-    ap.add_argument("--effort", choices=["low", "medium", "high"], help="cli only; default: model default")
+    ap.add_argument("--effort", choices=["low", "medium", "high"], help="cli and agy only; default: model default")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--limit", type=int, help="label only the first N pending units (smoke test)")
     ap.add_argument("--units", help="comma-separated unit_ids to label")
@@ -385,6 +416,9 @@ def main():
     if args.backend == "api":
         client = api_client()
         label = lambda msg: call_api(client, args.model, system, schema, msg)  # noqa: E731
+    elif args.backend == "agy":
+        workdir = tempfile.mkdtemp(prefix="llm_label_")  # empty cwd: no project files around
+        label = lambda msg: call_agy(args.model, system, schema_json, msg, workdir, args.effort)  # noqa: E731
     else:
         workdir = tempfile.mkdtemp(prefix="llm_label_")  # empty cwd: no project files around
         prompt_path = out / "system_prompt.md"
@@ -400,7 +434,7 @@ def main():
             except Exception as e:  # keep going; failed units are retried on the next run
                 err = f"{type(e).__name__}: {e}"
                 if re.search(r"authenticat|401|login", err, re.I):
-                    break  # retrying will not help: sign in again (claude auth login) and re-run
+                    break  # retrying will not help: sign in again (claude auth login / agy) and re-run
                 time.sleep(5 * (attempt + 1))
         return {"unit_id": u["unit_id"], "source": u["source"], "model": args.model,
                 "backend": args.backend, "prompt_sha": prompt_sha, "schema_sha": schema_sha,

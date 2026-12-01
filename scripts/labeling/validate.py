@@ -154,7 +154,8 @@ def scores(cm):
     tp = np.diag(cm.values)
     prec = np.divide(tp, cm.sum(0).values, out=np.full(len(tp), np.nan), where=cm.sum(0).values > 0)
     rec = np.divide(tp, cm.sum(1).values, out=np.full(len(tp), np.nan), where=cm.sum(1).values > 0)
-    f1 = np.where((prec + rec) > 0, 2 * prec * rec / (prec + rec), 0.0)
+    den = prec + rec  # 0 or NaN for classes the model never predicts correctly: F1 = 0, as before
+    f1 = np.divide(2 * prec * rec, den, out=np.zeros(len(tp)), where=den > 0)
     support = cm.sum(1).values
     present = support > 0  # macro-F1 over classes that occur in gold
     pc = pd.DataFrame({"class": cm.index, "precision": prec, "recall": rec, "f1": f1, "support": support})
