@@ -8,7 +8,7 @@ Both sides are incomplete: the timeline relies on Suspilne regional reports, the
 people uploaded and on the 21% of posters whose date is reliable. So "archive only" and
 "timeline only" are coverage gaps, not errors.
 
-Input : data/clean/kartonky_clean.csv, ../team/team_outputs_2/context/timeline_v2.xlsx
+Input : data/clean/kartonky_clean.csv, data/context/timeline_v2.xlsx
 Output: data/analysis/timeline_vs_kartonky/{city_day.csv, by_city.csv, by_day.csv, report.md}
 Usage : python scripts/context/timeline_vs_kartonky.py
 """
@@ -19,7 +19,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
-CTX = ROOT.parent / "team" / "team_outputs_2" / "context"
+CTX = ROOT / "data" / "context"
 START, END = "2026-07-14", "2026-08-31"
 
 

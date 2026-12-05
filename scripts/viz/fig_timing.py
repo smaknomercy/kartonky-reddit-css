@@ -9,7 +9,7 @@ Day d is drawn on [d, d+1), so a bar sits in the middle of its day and an event 
 near the right edge of its day.
 
 Input : data/analysis/event_study/daily.csv (scripts/reddit/event_study.py),
-        data/clean/kartonky_clean.csv, ../team/team_outputs_2/context/timeline_v2.xlsx
+        data/clean/kartonky_clean.csv, data/context/timeline_v2.xlsx
 Output: reports/figures/hw4/timing.png (or $HW4_FIG_DIR)
 Usage : python scripts/viz/fig_timing.py
 """
@@ -25,7 +25,7 @@ from theme import BOLD, INK, INK2, MARKER, NB, SURFACE, WIDTH, apply, header, no
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
-TIMELINE = ROOT.parent / "team" / "team_outputs_2" / "context" / "timeline_v2.xlsx"
+TIMELINE = ROOT / "data" / "context" / "timeline_v2.xlsx"
 FIG_NO = 1  # final numbers are set when the report is assembled
 TABLET = "#dcc7a1"  # as in fig_slogans.py
 START, END = pd.Timestamp("2026-07-10"), pd.Timestamp("2026-07-31")

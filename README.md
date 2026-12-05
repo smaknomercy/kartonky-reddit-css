@@ -1,128 +1,181 @@
-# Kartonky × Reddit: offline vs online protest discourse (July 2026)
+# Kartonky × Reddit: the street demands, Reddit discusses
 
-Computational Social Science course, NaUKMA Faculty of Informatics, 2026.
+Computational Social Science course, NaUKMA Faculty of Informatics, 2026 (lecturer: Andrii Kurochkin).
 Team 7: Yaroslav Smakorovskyi (lead), Veronika Kachai, Anton Pihuliak.
 
-In July 2026 people in Ukraine went out with cardboard posters ("картонки") after
-Fedorov's dismissal from the Ministry of Defence. This project compares what was
-written **offline**, on the posters, with what was discussed **online**, on Reddit,
-and later with the daily news.
+On the evening of 15 July 2026 it became known that Mykhailo Fedorov would not stay on as Minister of
+Defence; the next morning people went out with cardboard posters ("картонки") in at least twenty
+Ukrainian cities. We compare what the street wrote on the posters with what Reddit discussed about the
+same event, and when each reacted.
 
 | | |
 |---|---|
-| Dataset | Google Drive, view-only: `clean/` (Jul–Aug, 0.66 GB), `clean_baseline/` (Mar–Jun, 1.5 GB), `clean_janfeb/` (Jan–Feb, 0.8 GB), `raw_filtered/` (Jul–Aug, 1.23 GB), `kartonky_author_export/`. The link is shared with the course in our homework reports |
-| Video pitch | [YouTube](https://youtu.be/HenYkfT-hWA) |
+| Dataset | [Google Drive](https://drive.google.com/drive/folders/1NRU9PwKokynjygS6g7eG3H5h1T4pkA5p), **access on request**: the Kartonky files link to every poster photo (`image_url`), and the archive author allowed publishing the analysis, not the photos. Contents in the folder's `README.md` and in [Data](#data) below |
+| Video pitch (HW2) | [YouTube](https://youtu.be/HenYkfT-hWA) |
 | Contribution to the course tool | [reddit-dump-extractor PR #2](https://github.com/SanGreel/reddit-dump-extractor/pull/2): ~2.2× faster, −62% memory, identical output |
+| State at each homework | tags [`hw2`](https://github.com/smaknomercy/kartonky-reddit-css/tree/hw2), [`hw3`](https://github.com/smaknomercy/kartonky-reddit-css/tree/hw3), [`hw4`](https://github.com/smaknomercy/kartonky-reddit-css/tree/hw4) |
 
-## First look
+## Key results
 
-![Activity per day](reports/figures/activity_per_day.png)
+![Main type of statement: posters vs Reddit comments](reports/figures/hw4/rq2_speech.png)
 
-Reddit comments mentioning Fedorov rise to 129 on 15 July, the day before the
-protests, and peak at 614 on 16 July, the start day. Posters with a reliable
-date peak two days later (272 on 18 July). Total comment volume barely moves:
-the event changes *what* people discuss, not *how much*. Details are in
-[`notebooks/01_dataset_overview.ipynb`](notebooks/01_dataset_overview.ipynb).
+1. **The street demands, Reddit discusses.** 43% of posters [37; 48] and 7% of Reddit comments [2; 11]
+   contain a demand; half of the comments are discussion (Cohen's w = 0.69). The gap holds in each of the
+   8 subreddits, under three weightings, and even among comments that support Fedorov (25% vs 68% of
+   pro-Fedorov posters, uncorrected LLM shares).
+2. **Concrete demands.** Dismiss Syrskyi (14% of posters) and bring Fedorov back (13%); on Reddit neither
+   reaches 4%. Within days the street moved from Fedorov (31% of dated posters on 16.07) to Syrskyi
+   (22-28% on 17-19.07).
+3. **Reddit follows the media.** In both events checked hour by hour (15.07, 18.08) the wave of comments
+   started less than an hour after the first article. The dismissal drew an order of magnitude more
+   attention than Fedorov's appointment in January.
+4. **The street is more negative.** 68% of posters vs 31-53% of comments by subreddit group.
+5. **Method.** 19,405 texts labelled by an LLM with one scheme; 600 labelled by two annotators; shares
+   corrected for the LLM's systematic errors with prediction-powered inference, 95% bootstrap CIs
+   (threads as clusters). A second model family (Gemini) gives the same direction. The manual check
+   overturned our HW3 tone finding (it came from xlm-roberta, kappa 0.14 with people).
+
+![When Reddit and the street reacted](reports/figures/hw4/timing.png)
+
+Limits: the poster archive is voluntary and only 20% of posters have a reliable date; the 8 subreddits
+are not "Ukrainians online", and comments were selected by a Fedorov mention; two hourly events show
+order in time, not cause.
 
 ## Data
 
 | Source | What | Period | Rows (clean) |
 |---|---|---|---|
-| [Kartonky](https://kartonky.propellercrew.com) archive | protest posters: text, text origin (typed / OCR), self-reported city, dates, likes | 16.07–17.08.2026 | 4,448 |
-| Reddit submissions (Pushshift-format monthly dumps: [2026-07](https://academictorrents.com/details/e04a4fda12826ab1d181eef6512b36aca63c70ff), [2026-08](https://academictorrents.com/details/f4848163a5fb650e4b15eee0202858447bca120a)) | posts from 8 subreddits | July–August 2026 | 34,424 |
-| Reddit comments (same dumps) | comments from 8 subreddits | July–August 2026 | 1,467,671 |
-| Reddit baseline (monthly dumps 2026-03 … 2026-06) | posts / comments, same 8 subreddits | March–June 2026 | 77,655 / 3,553,738 |
-| Reddit before the event (monthly dumps 2026-01, 2026-02) | posts / comments, same 8 subreddits | January–February 2026 | 42,646 / 1,904,585 |
+| [Kartonky](https://kartonky.propellercrew.com) archive, export from the author | protest posters: text, text origin (typed / OCR), self-reported city, dates | 16.07-17.08.2026 | 4,448 |
+| Reddit, Pushshift-format monthly dumps ([2026-07](https://academictorrents.com/details/e04a4fda12826ab1d181eef6512b36aca63c70ff), [2026-08](https://academictorrents.com/details/f4848163a5fb650e4b15eee0202858447bca120a)), 8 subreddits | submissions / comments | July-August 2026 | 34,424 / 1,467,671 |
+| Reddit baseline, same 8 subreddits | submissions / comments | March-June 2026 | 77,655 / 3,553,738 |
+| Reddit before the event (appointment 14.01) | submissions / comments | January-February 2026 | 42,646 / 1,904,585 |
+| News: GDELT DOC 2.0 and Ukrainska Pravda headlines | daily series, headlines | 28.06-31.08.2026 | see `scripts/news/README.md` |
+| Event timeline (team, from Suspilne, UP and actors' channels) | 180 events with sources and a confidence rule | 14.07-19.08.2026 | 180 |
+| Manual annotation | 300 posters + 300 comments, two annotators, 100 + 100 shared | | 600 |
+| LLM labels | every unique poster text + every comment mentioning Fedorov (in the text or the thread title) | | 19,405 |
 
-**Size:** 1.23 GB of filtered Reddit data (all fields) → 0.66 GB of clean CSVs.
+**Subreddits** ([`config/subreddits.txt`](config/subreddits.txt)), chosen by a keyword scan of ~91M
+submissions ([scan report](reports/subreddit_scan_report.md)): Ukrainian communities (r/reddit_ukr,
+r/RedditUATalks, r/Kyiv), Ukraine-focused in English (r/ukraine, r/UkrainianConflict), international
+(r/worldnews, r/europe, r/UkraineRussiaReport).
 
-**Subreddits** ([`config/subreddits.txt`](config/subreddits.txt)) were chosen by a
-keyword scan of both monthly submission dumps
-([scan report](reports/subreddit_scan_report.md)), in three groups:
+**Ethics.** Poster photos are never redistributed, and no data is committed here. Cite the archive as:
+«Картонки: народна галерея протестних плакатів» [онлайн-архів], автор Артем Сах, 2026,
+https://kartonky.propellercrew.com
 
-- Ukrainian communities: reddit_ukr, RedditUATalks, Kyiv
-- Ukraine-focused, in English: ukraine, UkrainianConflict
-- International: worldnews, europe, UkraineRussiaReport
+### Where the dataset folder goes
 
-**Periods.** The event is local in time: the day before the protests, the start day (16.07)
-and the following weeks (July–August). March–June is the baseline: every change during the
-protests is compared with ordinary spring weeks (HW4). January–February covers Fedorov's
-appointment (14.01) for a comparison with the dismissal. For every dump file the sha256 is
-kept in `data/reddit_raw_*/sha256.txt`.
+Unpack the Drive folder into `data/` (gitignored):
 
-**Ethics.** Poster photos are not redistributed (the archive author's condition:
-publish analysis, not images). No data and no link to it are stored in this repo:
-data collected for the course stays within the course.
+| Drive | Local |
+|---|---|
+| `clean/`, `clean_baseline/`, `clean_janfeb/` | `data/clean/`, `data/clean_baseline/`, `data/clean_janfeb/` |
+| `raw_filtered/` | `data/reddit_raw/` |
+| `kartonky_author_export/` | `data/kartonky_author_export/2026-09-21/` |
+| `hw4/labels/*.zip` | `data/labels/` (`annotation_v1/`, `llm_v1/`, `validation_v1/`) |
+| `hw4/analysis.zip`, `hw4/sentiment.zip` | `data/analysis/`, `data/sentiment/` |
+| `hw4/context/` | `data/context/` |
+| `hw4/news/` | `data/news/final/` |
 
-**Citation.** «Картонки: народна галерея протестних плакатів» [онлайн-архів],
-автор Артем Сах, 2026, https://kartonky.propellercrew.com
+With these in place every analysis and figure step below runs without downloading the Reddit dumps or
+calling an LLM.
 
-## Pipeline
+## Setup
 
-| Step | Code | Output |
-|---|---|---|
-| 1. Kartonky, first pass: own scraper over the site API (4,436 posters) + photo downloader (local only) | `scripts/kartonky_scraped/` | `data/kartonky_scraped/2026-09-18/` |
-| 2. Kartonky cleaning of the author's official export: year typo fix, one best date per poster (EXIF > event date > upload time) with a reliability flag, Kyiv-local day, cities normalized (100 → 93), slogan counts, possible re-uploads flagged | `scripts/kartonky_author_export/clean_kartonky.py` | `data/clean/kartonky_clean.csv` + `cleaning_log.txt` |
-| 3. Subreddit scan: stream both submission dumps (~91M posts), count keyword hits per subreddit, rank and flag noise (bots, Indian protests, "Protestant" in religious subs) | `scripts/reddit/run_scan.sh`, `scan_subreddits.py`, `analyze_scan.py` | `data/reddit_scan/`, [`reports/subreddit_scan_report.md`](reports/subreddit_scan_report.md) |
-| 4. Reddit extraction: filter dumps by subreddit (739M comment + 91M submission lines) | [reddit-dump-extractor](https://github.com/SanGreel/reddit-dump-extractor) with [PR #2](https://github.com/SanGreel/reddit-dump-extractor/pull/2) | `data/reddit_raw/` (1.23 GB) |
-| 5. Reddit cleaning: analysis columns, duplicate ids, UTC + Kyiv-local dates, flags for removed text / deleted author / AutoModerator / top-level (flagged, not dropped) | `scripts/reddit/clean_reddit.py` | `data/clean/reddit_*.csv` + `reddit_cleaning_log.txt` |
-| 6. Exploration (H2 Task 2): sizes, row counts, breakdown by type, frequencies, activity per day | `notebooks/01_dataset_overview.ipynb` | `reports/figures/` |
-| 7. Coverage check before deleting the dumps: one streaming pass per dump file (sha256, hourly volume of all Reddit, Fedorov / kartonky mentions in all subreddits), then share of mentions inside our 8 and their timeline vs the rest of Reddit | `scripts/reddit/dump_pass.sh`, `coverage.py` | `data/reddit_allsubs/` + `coverage_report.md` |
-| 8. Manual annotation sample (H4): 300 unique poster texts, 300 comments stratified by subreddit group × mention type; shared part for Cohen's kappa, one sheet per annotator | `scripts/labeling/make_annotation_sample.py`, guide: [`prompts/annotation_guide.md`](prompts/annotation_guide.md) | `data/labels/annotation_v1/` |
-| 9. Extra months: the same extraction and cleaning for Mar–Jun (baseline) and Jan–Feb, with checksums | `scripts/reddit/baseline_pass.sh [months] [tag]` | `data/reddit_raw_<tag>/`, `data/clean_<tag>/` |
-| 10. Sentiment: cardiffnlp/twitter-xlm-roberta-base-sentiment on a day sample (≤60 comments per subreddit per day), all comments about Fedorov and all poster texts | `scripts/sentiment/score_xlmr.py`, `unit_meta.py` | `data/sentiment/xlmr_v1/` |
-| 11. H2: change of tone vs the spring baseline (day bootstrap, placebo windows) and the gap between comments about Fedorov and other comments (thread bootstrap) | `scripts/sentiment/h2_did.py`, `h2_gap.py` | `data/sentiment/xlmr_v1/h2/` |
-| 12. LLM labelling with the annotation scheme (Claude API, sync or Message Batches) and validation against the annotators; robustness check on the 600-unit sample with a non-Claude model (Gemini 4 Hydrogen via Antigravity CLI, `--backend agy`) | `scripts/labeling/llm_label.py`, `validate.py` | `data/labels/llm_v1/`, `data/labels/validation_v1/` |
-| 13. RQ2: posters vs comments for every label (cluster bootstrap CIs, chi-square, Cohen's w) | `scripts/analysis/rq2_compare.py` | `data/analysis/rq2_<scope>/` |
-| 14. Report charts: one theme for all charts (Fixel Text, kraft background, one red marker) | `scripts/viz/theme.py`, `fig_*.py` | `reports/figures/hw4/` |
+Python 3.10, macOS or Linux.
 
-Every step writes a log with counts, so each number above can be traced.
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-## Reproduce
-
-### Setup
+Only for the steps that start from the raw dumps (HW2 pipeline, steps 3-5 and 7-9):
 
 ```bash
 brew install zstd ripgrep pv          # Linux: apt install zstd ripgrep pv
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-
-# extraction tool, with our improvements (until PR #2 is merged)
 git clone -b perf/prefilter-streaming https://github.com/smaknomercy/reddit-dump-extractor tools/reddit-dump-extractor
 python3 -m venv tools/reddit-dump-extractor/venv
 tools/reddit-dump-extractor/venv/bin/pip install zstandard orjson pandas pyarrow psutil
 ```
 
-### 0. Download the data
+Only for new LLM labelling (step 12): an Anthropic API key in `.env` (`ANTHROPIC_API_KEY=...`, never
+committed), or a logged-in `claude` CLI (`--backend cli`), or the Antigravity CLI for Gemini
+(`--backend agy`). The sentiment step downloads `cardiffnlp/twitter-xlm-roberta-base-sentiment` from
+Hugging Face on first run.
 
-- **Reddit:** two monthly torrents on Academic Torrents,
-  [Reddit comments/submissions 2026-07](https://academictorrents.com/details/e04a4fda12826ab1d181eef6512b36aca63c70ff) (80.3 GB) and
-  [Reddit comments/submissions 2026-08](https://academictorrents.com/details/f4848163a5fb650e4b15eee0202858447bca120a) (74.6 GB).
-  Place the files like this:
-  ```
-  reddit_07/submissions/RS_2026-07.zst   23.2 GB
-  reddit_07/comments/RC_2026-07.zst      57.1 GB
-  reddit_08/submissions/RS_2026-08.zst   23.1 GB
-  reddit_08/comments/RC_2026-08.zst      51.5 GB
-  ```
-- **Kartonky:** the official export was received from the archive author on request →
-  `data/kartonky_author_export/2026-09-21/kartonky-corpus-2026-09-21.csv`.
-  The public scraper (step 1) is in `scripts/kartonky_scraped/`
-  (run inside `data/kartonky_scraped/<date>/`).
+## Pipeline
 
-### 1–6. Run
+All commands run from the repository root. Every step writes a log with counts, so each number in the
+reports can be traced.
+
+| Step | Code | Output |
+|---|---|---|
+| 1. Kartonky first pass: own scraper over the site API + photo downloader (local only) | `scripts/kartonky_scraped/` | `data/kartonky_scraped/` |
+| 2. Kartonky cleaning of the author's export: one best date per poster (EXIF > event date > upload) with a reliability flag, Kyiv day, cities normalised, possible re-uploads flagged | `scripts/kartonky_author_export/clean_kartonky.py` | `data/clean/kartonky_clean.csv` |
+| 3. Subreddit scan of both submission dumps (~91M posts) | `scripts/reddit/run_scan.sh`, `scan_subreddits.py`, `analyze_scan.py` | `data/reddit_scan/`, `reports/subreddit_scan_report.md` |
+| 4. Reddit extraction by subreddit | reddit-dump-extractor (PR #2) | `data/reddit_raw/` |
+| 5. Reddit cleaning: Kyiv dates, duplicate ids, flags for removed text / deleted author / AutoModerator (flagged, not dropped) | `scripts/reddit/clean_reddit.py` | `data/clean/reddit_*.csv` |
+| 6. Dataset overview (HW2) | `notebooks/01_dataset_overview.ipynb` | `reports/figures/` |
+| 7. Coverage check: sha256 of each dump, Reddit-wide mentions, share inside our 8 | `scripts/reddit/dump_pass.sh`, `coverage.py` | `data/reddit_allsubs/` |
+| 8. Extra months (Mar-Jun baseline, Jan-Feb), same extraction and cleaning | `scripts/reddit/baseline_pass.sh` | `data/clean_baseline/`, `data/clean_janfeb/` |
+| 9. EDA (HW3) | `notebooks/02_h3_eda_part1.ipynb`, `03_h3_eda_part2.ipynb` | |
+| 10. Manual annotation sample and guide | `scripts/labeling/make_annotation_sample.py`, [`prompts/annotation_guide.md`](prompts/annotation_guide.md) | `data/labels/annotation_v1/` |
+| 11. Sentiment with xlm-roberta (HW3 tone, kept for the validation) | `scripts/sentiment/` | `data/sentiment/xlmr_v1/` |
+| 12. LLM labelling with the annotation scheme; validation against the annotators; error patterns; OCR check | `scripts/labeling/llm_label.py`, `validate.py`, `llm_errors.py`, `ocr_check.py` | `data/labels/llm_v1/`, `data/labels/validation_v1/` |
+| 13. RQ2: posters vs comments, raw and corrected (PPI), Simpson check, like-for-like, topics by day and city | `scripts/analysis/` | `data/analysis/rq2_*`, `topics_v1/` |
+| 14. RQ1: event study (appointment vs dismissal), hourly waves around two news events | `scripts/reddit/event_study.py`, `h3_hourly.py` | `data/analysis/event_study/`, `h3_events/` |
+| 15. News series and the first threads after each event | `scripts/news/` ([README](scripts/news/README.md)) | `data/news/` |
+| 16. Event timeline with one confidence rule; timeline vs the archive | `scripts/context/` | `data/context/timeline_v2.xlsx`, `data/analysis/timeline_vs_kartonky/` |
+| 17. The 19 August spike: news reaction, not bots | `scripts/spike_0819/` ([README](scripts/spike_0819/README.md)) | `reports/figures/spike_0819.png` |
+| 18. Report figures, one theme (Fixel Text, kraft surface, red = protest days) | `scripts/viz/theme.py`, `fig_*.py` | `reports/figures/hw4/` |
+
+### Reproduce the HW4 results from the dataset folder
 
 ```bash
-# 2. Kartonky cleaning
+# validation of the labels (kappa, F1, confusion matrices), error patterns, OCR check
+python scripts/labeling/validate.py
+python scripts/labeling/llm_errors.py
+python scripts/labeling/ocr_check.py
+
+# RQ2
+python scripts/analysis/rq2_compare.py --scope all
+python scripts/analysis/rq2_corrected.py
+python scripts/analysis/rq2_simpson.py
+python scripts/analysis/rq2_like_for_like.py
+python scripts/analysis/topic_dynamics.py
+
+# RQ1 and context
+python scripts/reddit/event_study.py
+python scripts/reddit/h3_hourly.py
+python scripts/context/timeline_v2.py
+python scripts/context/timeline_vs_kartonky.py
+
+# figures
+for f in scripts/viz/fig_*.py; do python "$f"; done
+```
+
+The LLM labels are in the dataset; to label again (costs money or subscription quota):
+
+```bash
+python scripts/labeling/llm_label.py --scope sample --model claude-haiku-5-5 --dry-run   # see the prompt
+python scripts/labeling/llm_label.py --scope all --model claude-haiku-5-5 --backend batch --yes
+python scripts/labeling/llm_label.py --scope all --model claude-haiku-5-5 --backend batch --collect
+```
+
+### Reproduce from the raw Reddit dumps (HW2)
+
+Download the monthly torrents (links in [Data](#data); ~75-80 GB per month) and place them as
+`reddit_MM/{submissions,comments}/R{S,C}_2026-MM.zst`. The sha256 of every dump is in the dataset
+folder's `README.md`.
+
+```bash
 python scripts/kartonky_author_export/clean_kartonky.py
 
-# 3. Subreddit scan (~6 min per month), then ranking
 for m in 07 08; do
   scripts/reddit/run_scan.sh reddit_$m/submissions/RS_2026-$m.zst data/reddit_scan/subreddit_hits_2026-$m.csv
 done
-python scripts/reddit/analyze_scan.py        # -> data/reddit_scan/scan_report.md
+python scripts/reddit/analyze_scan.py
 
-# 4. Extraction (submissions: ~7 min per month; comments: ~28 min, both months in parallel)
 cd tools/reddit-dump-extractor && source venv/bin/activate
 SUBS="$(paste -sd, ../../config/subreddits.txt)"
 for m in 07 08; do
@@ -133,40 +186,37 @@ for m in 07 08; do
 done
 deactivate && cd ../..
 
-# 5. Reddit cleaning (~2 min)
 python scripts/reddit/clean_reddit.py
-
-# 6. Open notebooks/01_dataset_overview.ipynb and Run All (~15 s)
+scripts/reddit/baseline_pass.sh                    # Mar-Jun -> data/clean_baseline/
+scripts/reddit/baseline_pass.sh '0[1-2]' janfeb     # Jan-Feb -> data/clean_janfeb/
 ```
 
-`notebooks/_build_notebook.py` regenerates the notebook from code.
+Then open `notebooks/01_dataset_overview.ipynb` and Run All (`notebooks/_build_notebook.py`
+regenerates it from code).
 
-## Layout
+## Repository layout
 
 ```
-config/
-  subreddits.txt             the 8 selected subreddits
-  comment_fields.txt         82 comment fields kept at extraction
+config/                      the 8 subreddits, comment fields kept at extraction
+prompts/annotation_guide.md  annotation scheme; also the LLM labelling prompt
 scripts/
   kartonky_scraped/          our scraper (site API) + photo downloader
   kartonky_author_export/    cleaning of the author's export
-  reddit/                    subreddit scan + ranking, Reddit cleaning,
-                             one-pass dump check (dump_pass) + coverage
-  labeling/                  manual annotation sample, LLM labelling, validation (H4)
-  sentiment/                 xlm-roberta scores, H2 (tone vs baseline, Fedorov gap)
-  analysis/                  RQ2 (posters vs comments)
-  viz/                       chart theme and report figures
-assets/fonts/                Fixel Text by MacPaw (SIL OFL), used in every chart
-prompts/                     annotation guide (also the LLM labelling prompt)
-notebooks/                   exploration (H2) and EDA (H3)
+  reddit/                    subreddit scan, cleaning, dump checks, event study, hourly waves
+  labeling/                  annotation sample, LLM labelling, validation, error patterns, OCR check
+  sentiment/                 xlm-roberta scores and the HW3 tone checks
+  analysis/                  RQ2 comparisons and topic dynamics
+  context/                   event timeline and its check against the archive
+  news/                      GDELT and Ukrainska Pravda series (probes/ = source exploration)
+  spike_0819/                the 19 August spike
+  viz/                       chart theme and every report figure
+notebooks/                   01 dataset overview (HW2), 02-03 EDA (HW3)
 reports/
-  figures/                   charts from the notebook, DataFrame screenshot
+  figures/                   HW2 figures; hw4/ report figures; spike_0819.png
   subreddit_scan_report.md   why these 8 subreddits
-  H*_7.*       (gitignored)  homework reports, submitted to the course
-data/          (gitignored)  raw + clean data, logs, labels, poster photos (data/images/)
-reddit_MM/     (gitignored)  monthly Pushshift-format dumps
+assets/fonts/                Fixel Text by MacPaw (SIL OFL), used in every chart
+data/          (gitignored)  everything from the dataset folder, plus local intermediates
+reddit_MM/     (gitignored)  monthly dumps
 ```
 
-Locally `data` is a symlink to a folder next to the repo, and `reddit-dump-extractor`
-is cloned next to the repo as well (`../tools/`); both layouts work with the commands above
-as long as `data/` resolves from the repo root.
+Homework reports are submitted to the course and not kept here (they carry the dataset link).

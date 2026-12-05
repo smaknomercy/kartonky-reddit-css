@@ -7,7 +7,7 @@ H3 chart: media -> first big thread -> wave of comments, for the two news events
               with >= 20 Fedorov comments.
 
 Publication times were read by hand from the article pages (Anton, news/results_events_domains.md);
-thread times and sizes are from team_outputs/news/events_first_threads.csv. Order in time, not cause.
+thread times and sizes are from data/news/final/events_first_threads.csv (dataset folder hw4/news/). Order in time, not cause.
 
 Input : data/analysis/h3_events/hourly.csv (scripts/reddit/h3_hourly.py)
 Output: reports/figures/hw4/h3_events.png (or $HW4_FIG_DIR)

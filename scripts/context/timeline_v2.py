@@ -18,8 +18,8 @@ Rule:
 Outlets: Suspilne, Ukrainska Pravda (incl. Evropeiska / Ekonomichna / Zhyttia Pravda), Ukrinform, ...
 A Telegram or Facebook account counts as first-party only when its owner is named in the event.
 
-Input : ../team/team_outputs_2/context/timeline.xlsx, ../team/team_outputs_2/context/timeline_additions.csv
-Output: ../team/team_outputs_2/context/timeline_v2.xlsx (sheets: timeline, confidence_rule)
+Input : data/context/timeline.xlsx, data/context/timeline_additions.csv (dataset folder hw4/context/)
+Output: data/context/timeline_v2.xlsx (sheets: timeline, confidence_rule)
 Usage : python scripts/context/timeline_v2.py [--src PATH] [--out PATH]
 """
 import argparse
@@ -30,7 +30,7 @@ from urllib.parse import urlparse
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-CTX = ROOT.parent / "team" / "team_outputs_2" / "context"
+CTX = ROOT / "data" / "context"
 
 CITY_FIX = {"Франківськ": "Івано-Франківськ"}
 SOCIAL = {"t.me": "tg", "facebook.com": "fb", "youtube.com": "yt", "youtu.be": "yt", "x.com": "x"}
