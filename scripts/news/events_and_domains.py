@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 CLEAN, OUT, INTERIM = Path("data/clean"), Path("data/news"), Path("data/interim")
+INTERIM.mkdir(parents=True, exist_ok=True)
 pd.set_option("display.width", 230)
 pd.set_option("display.max_colwidth", 95)
 pd.set_option("display.max_rows", 200)

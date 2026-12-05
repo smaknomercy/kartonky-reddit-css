@@ -11,7 +11,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-ROOT="$(dirname "$REPO")"
+ROOT="$REPO"  # data/ and tools/ resolve from the repo root (data/ may be a symlink)
 EXTRACTOR="$ROOT/tools/reddit-dump-extractor"
 MONTHS="${1:-0[3-6]}"
 TAG="${2:-baseline}"

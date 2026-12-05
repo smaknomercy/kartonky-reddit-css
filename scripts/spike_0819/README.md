@@ -53,3 +53,14 @@ shares (r/worldnews 52.9% on 19 August vs 51.5% the day before).
   Pravda times are the publication times shown on its archive page.
 - Pravda counts are matches in headlines only.
 - Kyiv-date counting splits the event across 18 and 19 August.
+
+## Reproduction
+
+From the repo root, in this order (needs `data/clean/`; the GDELT panel uses the full GDELT pull
+`data/news/news_articles_gdelt.csv` if it exists, otherwise the GDELT rows of
+`data/news/final/news_articles.csv` from the dataset folder):
+
+1. `python scripts/spike_0819/01_extract_and_top_threads.py`: comments of 16-22 August -> `data/interim/`
+2. `python scripts/spike_0819/02_authors_and_artifacts.py`: authors, duplicates, per-minute rate
+3. `python scripts/spike_0819/03_figure_and_threads.py`: `reports/figures/hw4/spike_0819.png`, `threads_top5.md`
+4. `python scripts/spike_0819/04_noise_checks.py`: namesakes and GDELT titles before the first thread

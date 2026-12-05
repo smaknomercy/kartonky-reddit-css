@@ -34,7 +34,8 @@ tools/
 # Local drafts
 reports/PR_*.md
 
-# Homework reports carry the dataset link: submitted to the course, not published
+# Earlier homework reports and drafts stay local (submitted to the course);
+# the final HW4 report is committed as reports/hw4_report_4_7.pdf
 reports/H[0-9]*_[0-9]*.*
 
 # LaTeX build files
@@ -51,5 +52,4 @@ scripts/viz/variants/
 reports/figures/hw4/variants/
 
 # Figures notebook 02 (HW3) writes on every run; not used in the README or reports
-reports/figures/h2_discourse_intensity.png
-reports/figures/h4_lollipop_cross_comparison.png
+reports/figures/hw3/

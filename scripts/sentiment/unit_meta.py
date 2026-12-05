@@ -19,8 +19,8 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "labeling"))
-from make_annotation_sample import FEDOROV  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common import FEDOROV  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"

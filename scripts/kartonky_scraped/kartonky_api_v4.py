@@ -1,5 +1,5 @@
 """
-Kartonky API scraper (test version).
+Kartonky API scraper (first pass, before the author's export; HW2).
 
 Pulls all posters from https://kartonky.propellercrew.com/api/photos?page=N
 in two orders (default = newest first, sort=likes) until hasMore == false,
@@ -9,8 +9,9 @@ then merges them. NOTE: ?city= returns HTTP 500, do not use it. Saves:
 
 Usage:
     pip install requests
-    python kartonky_api.py                 # full run
-    python kartonky_api.py --max-pages 3   # quick test
+    # run inside data/kartonky_scraped/<date>/ (outputs go to the current folder)
+    python ../../../scripts/kartonky_scraped/kartonky_api_v4.py                 # full run
+    python ../../../scripts/kartonky_scraped/kartonky_api_v4.py --max-pages 3   # quick test
 """
 
 import argparse

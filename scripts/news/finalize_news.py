@@ -5,7 +5,7 @@ import pandas as pd
 
 OUT = Path("data/news")
 FINAL = OUT / "final"
-FINAL.mkdir(exist_ok=True)
+FINAL.mkdir(parents=True, exist_ok=True)
 pd.set_option("display.width", 220)
 pd.set_option("display.max_colwidth", 130)
 pd.set_option("display.max_rows", 200)

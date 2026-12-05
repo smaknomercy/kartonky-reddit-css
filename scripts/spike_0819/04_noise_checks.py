@@ -26,7 +26,12 @@ for day in ["2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20"]:
         for _, r in cand.head(10).iterrows():
             print("-", r["subreddit"], r["datetime_local"][11:16], r["body"][:130].replace("\n", " "))
 
-n = pd.read_csv("data/news/news_articles_gdelt.csv", dtype=str, keep_default_na=False)
+NEWS_FULL = Path("data/news/news_articles_gdelt.csv")   # full GDELT pull (scripts/news, step 3)
+if NEWS_FULL.exists():
+    n = pd.read_csv(NEWS_FULL, dtype=str, keep_default_na=False)
+else:  # dataset folder hw4/news/: GDELT rows of the final table
+    n = pd.read_csv("data/news/final/news_articles.csv", dtype=str, keep_default_na=False)
+    n = n[n["source"].str.startswith("gdelt_")]
 n["dt"] = pd.to_datetime(n["date"] + " " + n["time"])
 e = n[(n["dt"] >= "2026-08-18 17:00") & (n["dt"] < "2026-08-18 22:30")
       & n["title"].str.contains("федоров|fedorov", case=False, regex=True)]

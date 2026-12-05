@@ -35,11 +35,13 @@ GDELT volume and is not used.
 3. `scripts/news/gdelt_articles.py` and `scripts/news/gdelt_fill_missing.py`: `news_articles_gdelt_full.csv`
 4. `scripts/news/pravda_scrape.py`: day pages -> `news_daily_pravda.csv`, `news_articles_pravda*.csv`
 5. `scripts/news/finalize_news.py`: merges everything into `data/news/final/`
-6. `scripts/news/pravda_relevance.py`, then `fix_gdelt_relevance.py`: relevance columns (see the end of this file)
+6. `scripts/news/pravda_relevance.py`, then `python scripts/news/fix_gdelt_relevance.py data/news/final/news_articles.csv`:
+   relevance columns (see the end of this file); `pravda_relevance.py` needs the cached Pravda pages and the manual
+   review file `pravda_protest_review.csv` (dataset folder `hw4/news/`; put it in `data/news/`)
 7. `scripts/news/events_and_domains.py`: first threads after each event and link domains
 
-`probes/` holds the exploration scripts used to choose sources (GDELT queries, site probing);
-`check_*.py` are one-off checks quoted in `results_pravda_checks.md`. All output goes to `data/news/` (not committed).
+Exploration scripts used to choose sources (GDELT queries, site probing) and the one-off checks quoted in
+`results_*.md` are in `scripts/exploration/`. All output goes to `data/news/` (not committed).
 
 ## Limits
 - **Days differ.** GDELT days are UTC, UP days are Kyiv, so events near midnight fall on
@@ -60,7 +62,7 @@ GDELT volume and is not used.
 - **Suspilne not used.** `robots.txt` disallows `/rss*` and `/newsfeed`; its sitemaps have no titles
   or publication dates (only slugs and `lastmod`) and ~50 URLs per day, so no share can be computed.
   During probing one request to `/rss/all.rss` was made before we read `robots.txt`; the response was not used.
-- **Politeness.** Own User-Agent with contact, 5 s pause between requests, only archive pages and headlines,
+- **Politeness.** Own User-Agent naming the course project, 5 s pause between requests, only archive pages and headlines,
   no article texts stored.
 
 ## Columns added to news_articles.csv

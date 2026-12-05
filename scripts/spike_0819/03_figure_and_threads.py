@@ -9,8 +9,20 @@ import pandas as pd
 
 INTERIM = Path("data/interim")
 CLEAN = Path("data/clean")
-NEWS = Path("data/news/news_articles_gdelt.csv")
-OUT = Path("reports/figures")
+NEWS_FULL = Path("data/news/news_articles_gdelt.csv")   # full GDELT pull (scripts/news, step 3)
+NEWS_FINAL = Path("data/news/final/news_articles.csv")  # dataset folder hw4/news/
+
+
+def read_gdelt():
+    """GDELT headlines: the full pull if it exists locally, otherwise the GDELT rows of the final table."""
+    if NEWS_FULL.exists():
+        return pd.read_csv(NEWS_FULL, dtype=str, keep_default_na=False)
+    print(f"note: {NEWS_FULL} not found, using the GDELT rows of {NEWS_FINAL}")
+    n = pd.read_csv(NEWS_FINAL, dtype=str, keep_default_na=False)
+    return n[n["source"].str.startswith("gdelt_")].reset_index(drop=True)
+
+
+OUT = Path("reports/figures/hw4")
 T0, T1 = pd.Timestamp("2026-08-18 18:00"), pd.Timestamp("2026-08-20 00:00")
 GROUPS = {"reddit_ukr": "Ukrainian communities", "RedditUATalks": "Ukrainian communities",
           "Kyiv": "Ukrainian communities", "ukraine": "Ukraine-focused (EN)",
@@ -35,15 +47,21 @@ red = (f[(f["hour"] >= T0) & (f["hour"] < T1)]
        .fillna(0))
 
 # ---------- GDELT (rough filter: drop Zaporizhzhia governor Ivan Fedorov etc.) ----------
-n = pd.read_csv(NEWS, dtype=str, keep_default_na=False)
+n = read_gdelt()
 n["dt"] = pd.to_datetime(n["date"] + " " + n["time"])
 n["hour"] = n["dt"].dt.floor("h")
 has_name = n["title"].str.contains(r"федоров|fedorov", case=False, regex=True)
-noise = n["title"].str.contains(r"запоріж|запорож|zaporizh|іван|иван|денис", case=False, regex=True)
+# namesakes and Zaporizhzhia news; full names only: a bare "іван" / "денис" also hit "несподіванка" and
+# "Денисенко" (same rule as scripts/news/fix_gdelt_relevance.py)
+NOISE = r"іван федоров|иван федоров|ivan fedorov|денис федоров|запоріж|запорож|zaporizh"
+OLD_NOISE = r"запоріж|запорож|zaporizh|іван|иван|денис"  # first version, kept only for the printout below
+noise = n["title"].str.contains(NOISE, case=False, regex=True)
+old_noise = n["title"].str.contains(OLD_NOISE, case=False, regex=True)
 win = n[(n["hour"] >= T0) & (n["hour"] < T1)]
 print("GDELT articles in window:", len(win),
       "| with Fedorov in title:", int(has_name[win.index].sum()),
-      "| after noise filter:", int((has_name & ~noise)[win.index].sum()))
+      "| after noise filter:", int((has_name & ~noise)[win.index].sum()),
+      "| with the first, bare-name filter:", int((has_name & ~old_noise)[win.index].sum()))
 g = (win[has_name[win.index] & ~noise[win.index]].groupby("hour").size()
      .reindex(red.index, fill_value=0))
 
@@ -95,7 +113,7 @@ for i, r in top.iterrows():
     lines.append(f"| {i + 1} | r/{r['subreddit']} | {r['datetime_local'][:16]} | "
                  f"{r['fedorov_comments']} (of {r['all_comments_19aug']}) | "
                  f"{r['share_of_day_%']}% | {r['title'][:100]} |")
-(OUT / "threads_top5.md").write_text("\n".join(lines), encoding="utf-8")
+(Path(__file__).with_name("threads_top5.md")).write_text("\n".join(lines), encoding="utf-8")
 print("\n".join(lines))
 print("top-5 threads, total share of the day's Fedorov comments:",
       round(top["share_of_day_%"].sum(), 1), "%")

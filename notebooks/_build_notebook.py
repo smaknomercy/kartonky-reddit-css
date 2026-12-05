@@ -33,7 +33,7 @@ import pandas as pd
 
 ROOT = Path.cwd().parent if Path.cwd().name == "notebooks" else Path.cwd()
 DATA, CLEAN = ROOT / "data", ROOT / "data" / "clean"
-FIG = ROOT / "reports" / "figures"
+FIG = ROOT / "reports" / "figures" / "hw2"
 FIG.mkdir(parents=True, exist_ok=True)
 
 pd.set_option("display.max_colwidth", 70)
@@ -85,7 +85,7 @@ md("### Kartonky (protest posters)")
 code(r'''
 kartonky = pd.read_csv(CLEAN / "kartonky_clean.csv", dtype={"text_source": str})
 print(kartonky.shape)
-kartonky[["id", "text", "text_source", "city_norm", "date_local", "date_source", "date_reliable", "likes"]].head(10)
+kartonky[["text", "text_source", "city_norm", "date_local", "date_source", "date_reliable", "likes"]].head(10)
 ''')
 
 md("### Reddit submissions")
@@ -125,6 +125,9 @@ for line in (CLEAN / "reddit_cleaning_log.txt").read_text().splitlines():
         log_rows[name] = int(n.split()[0].replace(",", ""))
 rows = []
 for dataset, stage, path in files:
+    if path is not None and not path.exists():
+        print(f"skipped (not in the dataset folder): {path.relative_to(DATA)}")
+        continue
     paths = raw[dataset] if path is None else [path]
     ncols = len(pd.read_csv(paths[0], nrows=0).columns)
     n = sum(log_rows[p.name] for p in paths) if path is None else count_rows(path)

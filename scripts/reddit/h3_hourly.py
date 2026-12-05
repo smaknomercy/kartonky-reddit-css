@@ -18,8 +18,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts" / "labeling"))
-from make_annotation_sample import FEDOROV  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+from common import FEDOROV  # noqa: E402
 
 DATA = ROOT / "data"
 WINDOWS = {"E1": ("2026-07-15 08:00", "2026-07-17 06:00"),

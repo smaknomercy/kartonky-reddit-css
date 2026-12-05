@@ -1,6 +1,6 @@
 # Ukrainska Pravda: page completeness and relevance
 
-Code: `check_pravda_page.py`, `pravda_relevance.py`. Offline, on cached HTML (65 day pages).
+Code: `scripts/exploration/check_pravda_page.py`, `pravda_relevance.py`. Offline, on cached HTML (65 day pages).
 
 ## Pagination
 Checked 17 Jul (160 items), 2 Aug (77), 19 Aug (129):

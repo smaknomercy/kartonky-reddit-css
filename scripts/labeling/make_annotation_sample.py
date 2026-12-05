@@ -22,6 +22,7 @@ Usage: python scripts/labeling/make_annotation_sample.py [--n-posters 300] [--n-
 """
 import argparse
 import random
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -29,19 +30,13 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 
-ROOT = Path(__file__).resolve().parents[2]
-CLEAN = ROOT / "data" / "clean"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common import CLEAN, FEDOROV, ROOT, SUB_GROUP  # noqa: E402,F401  (re-exported for other scripts)
+
 OUT = ROOT / "data" / "labels" / "annotation_v1"
 SEED = 2026
 ANNOTATORS = ["anton", "veronika"]
 
-# Same Fedorov pattern as scripts/reddit/dump_pass.py
-FEDOROV = r"fedorov(?!k|i?ch|ych)|ф[её]доров(?!к|ич)"
-SUB_GROUP = {
-    "reddit_ukr": "ua", "RedditUATalks": "ua", "Kyiv": "ua",
-    "ukraine": "ua_en", "UkrainianConflict": "ua_en",
-    "worldnews": "intl", "europe": "intl", "UkraineRussiaReport": "intl",
-}
 
 # Label columns and allowed values (must match prompts/annotation_guide.md)
 TARGETS = ["target_fedorov", "target_syrskyi", "target_zelensky", "target_parliament",

@@ -8,6 +8,7 @@
 # Requires: zstd, ripgrep; pv (optional, progress bar)  ->  brew install zstd ripgrep pv
 set -euo pipefail
 IN="$1"; OUT="$2"
+mkdir -p "$(dirname "$OUT")"
 PATTERN='fedorov|федоров|protest|протест|мітинг|картонк|ukrain|україн|украин|kyiv|kiev|київ|киев|zelensk|зеленськ'
 start=$(date +%s)
 NAME="$(basename "$IN" .zst)"

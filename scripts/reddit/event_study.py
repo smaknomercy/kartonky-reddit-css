@@ -31,8 +31,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts" / "labeling"))
-from make_annotation_sample import FEDOROV, SUB_GROUP  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+from common import FEDOROV, SUB_GROUP  # noqa: E402
 
 DATA = ROOT / "data"
 NAMESAKE = r"запоріж|запорож|zaporiz|zaporozh|іван|иван|ivan"

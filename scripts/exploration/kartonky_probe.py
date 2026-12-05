@@ -1,6 +1,6 @@
 """
 Probe the Kartonky API to understand pagination and sorting.
-Run: python kartonky_probe.py
+Run: python scripts/exploration/kartonky_probe.py
 """
 
 import time

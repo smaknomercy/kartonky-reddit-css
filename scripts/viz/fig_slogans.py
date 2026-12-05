@@ -16,8 +16,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "labeling"))
-from make_annotation_sample import CLEAN  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common import CLEAN  # noqa: E402
 from theme import BOLD, INK, INK2, MARKER, NB, WIDTH, apply, header, note, num, save  # noqa: E402
 
 TABLET = "#dcc7a1"  # darker cardboard behind a slogan; no data sits on it

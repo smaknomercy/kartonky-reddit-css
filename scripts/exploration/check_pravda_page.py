@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 import requests
 from bs4 import BeautifulSoup
 
-HEADERS = {"User-Agent": "KMA-CSS-student-project (course homework; contact: a.pihuliak@ukma.edu.ua)"}
+HEADERS = {"User-Agent": "KMA-CSS-student-project (course homework; contact: example@domain)"}
 HTML_DIR = Path("data/news/probe_out/pravda_html")
 DAYS = ["20260717", "20260802", "20260819"]  # busy weekday, a quiet Sunday, spike day
 
