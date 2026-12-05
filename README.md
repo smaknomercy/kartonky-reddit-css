@@ -58,13 +58,15 @@ order in time, not cause.
 | Source | What | Period | Rows (clean) |
 |---|---|---|---|
 | [Kartonky](https://kartonky.propellercrew.com) archive, export from the author | protest posters: text, text origin (typed / OCR), self-reported city, dates | uploaded up to 17.08.2026 (protests from 16.07) | 4,448 |
-| Reddit, Pushshift-format monthly dumps ([2026-07](https://academictorrents.com/details/e04a4fda12826ab1d181eef6512b36aca63c70ff), [2026-08](https://academictorrents.com/details/f4848163a5fb650e4b15eee0202858447bca120a)), 8 subreddits | submissions / comments | July-August 2026 | 34,424 / 1,467,671 |
+| Reddit, Pushshift-format monthly dumps by RaiderBDev on Academic Torrents ([2026-07](https://academictorrents.com/details/e04a4fda12826ab1d181eef6512b36aca63c70ff), [2026-08](https://academictorrents.com/details/f4848163a5fb650e4b15eee0202858447bca120a)), 8 subreddits | submissions / comments | July-August 2026 | 34,424 / 1,467,671 |
 | Reddit baseline, same 8 subreddits | submissions / comments | March-June 2026 | 77,655 / 3,553,738 |
 | Reddit before the event (appointment 14.01) | submissions / comments | January-February 2026 | 42,646 / 1,904,585 |
 | News: GDELT DOC 2.0 and Ukrainska Pravda headlines | daily series, headlines | 28.06-31.08.2026 | see `scripts/news/README.md` |
 | Event timeline (team, from Suspilne, UP and actors' channels) | 180 events with sources and a confidence rule | 14.07-19.08.2026 | 180 |
 | Manual annotation | 300 posters + 300 comments, two annotators, 100 + 100 shared | | 600 |
 | LLM labels | every unique poster text + every comment mentioning Fedorov (in the text or the thread title) | | 19,405 |
+
+All eight Reddit months (January-August 2026) come from the same series of monthly torrents (RaiderBDev, Academic Torrents; one torrent per month, July and August linked above). The sha256 of every dump is in the dataset folder's `README.md`.
 
 **Subreddits** ([`config/subreddits.txt`](config/subreddits.txt)), chosen by a keyword scan of ~91M
 submissions ([scan report](reports/subreddit_scan_report.md)): Ukrainian communities (r/reddit_ukr,
