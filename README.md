@@ -19,6 +19,8 @@ same event, and when each reacted.
 
 ![Main type of statement: posters vs Reddit comments](reports/figures/hw4/rq2_speech.png)
 
+*Main type of statement, share of on-topic texts corrected with the manual annotation, 95% CI. Red: posters, black: Reddit comments. Rows from top: demand, call to action, outrage, support, informing, discussion. The quote is the slogan "Swap prisoners, not Fedorov!" (31 posters in 16 cities). Figures are in Ukrainian, like the reports.*
+
 1. **The street demands, Reddit discusses.** 43% of posters [37; 48] and 7% of Reddit comments [2; 11]
    contain a demand; half of the comments are discussion (Cohen's w = 0.69). The gap holds in each of the
    8 subreddits, under three weightings, and even among comments that support Fedorov (25% vs 68% of
@@ -36,6 +38,8 @@ same event, and when each reacted.
    overturned our HW3 tone finding (it came from xlm-roberta, kappa 0.14 with people).
 
 ![When Reddit and the street reacted](reports/figures/hw4/timing.png)
+
+*10-31 July 2026, Kyiv time. Top: Reddit comments mentioning Fedorov per 10,000 comments of the 8 subreddits. Bottom: posters with a reliable date per day; the row under the dates is the number of cities with protests in the timeline. Dotted lines: the dismissal (15.07, 20:02), Zelensky's talk with Fedorov and Syrskyi (18.07), Syrskyi's dismissal (21.07), Fedorov declines other posts (23.07). The quote is a poster from Lviv, 18.07. The poster peak on 18.07 reflects the archive (launched 19.07), not the street.*
 
 Limits: the poster archive is voluntary and only 20% of posters have a reliable date; the 8 subreddits
 are not "Ukrainians online", and comments were selected by a Fedorov mention; two hourly events show
