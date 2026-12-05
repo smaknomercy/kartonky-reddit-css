@@ -6,7 +6,7 @@ import pandas as pd
 import requests
 
 URL = "https://api.gdeltproject.org/api/v2/doc/doc"
-OUT = Path("news/out")
+OUT = Path("data/news")
 OUT.mkdir(parents=True, exist_ok=True)
 
 START, END = "20260628000000", "20260831235959"

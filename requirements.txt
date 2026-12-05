@@ -1,5 +1,10 @@
 pandas>=2.0
-requests>=2.31      # Kartonky scraper
+numpy
+scipy              # notebook 03: statistical tests
+scikit-learn       # notebooks: CountVectorizer, TF-IDF (H3)
+requests>=2.31      # Kartonky scraper, news
+beautifulsoup4     # news: Pravda archive pages
+tqdm               # progress bars
 matplotlib>=3.8     # notebook charts
 ipykernel           # run the notebook in VS Code / Jupyter
 nbformat            # notebooks/_build_notebook.py

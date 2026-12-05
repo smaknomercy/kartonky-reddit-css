@@ -1,7 +1,7 @@
 # Two events and link domains (results)
 
 Code: `events_and_domains.py` (and `check_0715.py` for the first look at 15 July).
-Raw tables: `events_first_threads.csv`, `domains_by_window.csv` in team_outputs/news/.
+Raw tables: `events_first_threads.csv`, `domains_by_window.csv` in the dataset folder `hw4/news/`.
 Publication times of the articles were read by hand from the article pages
 (Kyiv time); GDELT time in the scripts is only when GDELT first saw an article.
 

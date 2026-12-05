@@ -21,7 +21,7 @@ Shares, % (all items / main news only) for Fedorov: 16 Jul 12.7 / 24.2, 17 Jul 3
 
 ## Relevance
 - Protest keywords: 54 headlines, 33 relevant after manual review (21 foreign or unrelated, 39%).
-  The review file is `pravda_protest_review.csv` (team_outputs/news/).
+  The review file is `pravda_protest_review.csv` (dataset folder `hw4/news/`).
 - Fedorov keywords: 121 headlines, all 121 relevant (no Ivan Fedorov found).
 - `topic` is `fedorov`, `protest` or `both`.
 - Protest series stay small (0-4 headlines per day in main news): use rolling means.

@@ -6,7 +6,7 @@ from pathlib import Path
 import requests
 
 URL = "https://api.gdeltproject.org/api/v2/doc/doc"
-OUT = Path("news/probe_out")
+OUT = Path("data/news/probe_out")
 OUT.mkdir(parents=True, exist_ok=True)
 
 START = "20260701000000"

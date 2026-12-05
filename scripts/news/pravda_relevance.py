@@ -1,5 +1,5 @@
 """Pravda (offline, cached HTML): sections, is_relevant / topic, filtered daily series.
-Run once -> edit news/out/pravda_protest_review.csv (column is_relevant) -> run again."""
+Run once -> edit data/news/pravda_protest_review.csv (column is_relevant) -> run again."""
 import re
 import shutil
 from pathlib import Path
@@ -8,8 +8,8 @@ from urllib.parse import urlparse
 import pandas as pd
 from bs4 import BeautifulSoup
 
-HTML_DIR = Path("news/probe_out/pravda_html")
-OUT = Path("news/out")
+HTML_DIR = Path("data/news/probe_out/pravda_html")
+OUT = Path("data/news")
 FINAL = OUT / "final"
 REVIEW = OUT / "pravda_protest_review.csv"
 pd.set_option("display.width", 220)

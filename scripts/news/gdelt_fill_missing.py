@@ -7,7 +7,7 @@ import pandas as pd
 import requests
 
 URL = "https://api.gdeltproject.org/api/v2/doc/doc"
-OUT = Path("news/out")
+OUT = Path("data/news")
 PART = OUT / "news_articles_gdelt_part2.csv"
 DAYS = [datetime(2026, 7, 15), datetime(2026, 8, 17), datetime(2026, 8, 20)]
 

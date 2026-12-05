@@ -3,7 +3,7 @@
 Daily Ukrainian news series, 28 June - 31 August 2026, from two sources:
 GDELT and Ukrainska Pravda (UP). Built to be compared with the Reddit and poster series.
 
-## Output (team_outputs/news/, not in the repo)
+## Output (`data/news/final/`, not in the repo; shared in the dataset folder `hw4/news/`)
 - `news_daily.csv`: `date, source, n_total, n_match, share` (`share = n_match / n_total`).
   `source` is one of `gdelt_fedorov`, `gdelt_protest`, `pravda_fedorov`, `pravda_protest`
   (raw keyword match) and, after `pravda_relevance.py`, `pravda_fedorov_rel`, `pravda_protest_rel`
@@ -30,13 +30,16 @@ GDELT queries: `fedorov sourcecountry:UP` and `(protest OR rally OR cardboard) s
 GDELT volume and is not used.
 
 ## Reproduction (run from the repo root, in this order)
-1. `news/gdelt_daily.py`: raw GDELT timelines (fedorov, protest, denominator)
-2. `news/gdelt_to_daily.py`: `news_daily_gdelt.csv`
-3. `news/gdelt_articles.py` and `news/gdelt_fill_missing.py`: `news_articles_gdelt_full.csv`
-4. `news/pravda_scrape.py`: day pages -> `news_daily_pravda.csv`, `news_articles_pravda*.csv`
-5. `news/finalize_news.py`: merges everything into `news/out/final/`
+1. `scripts/news/gdelt_daily.py`: raw GDELT timelines (fedorov, protest, denominator)
+2. `scripts/news/gdelt_to_daily.py`: `news_daily_gdelt.csv`
+3. `scripts/news/gdelt_articles.py` and `scripts/news/gdelt_fill_missing.py`: `news_articles_gdelt_full.csv`
+4. `scripts/news/pravda_scrape.py`: day pages -> `news_daily_pravda.csv`, `news_articles_pravda*.csv`
+5. `scripts/news/finalize_news.py`: merges everything into `data/news/final/`
+6. `scripts/news/pravda_relevance.py`, then `fix_gdelt_relevance.py`: relevance columns (see the end of this file)
+7. `scripts/news/events_and_domains.py`: first threads after each event and link domains
 
-`probe_*.py` are exploration scripts. Output goes to `news/out/` (not committed).
+`probes/` holds the exploration scripts used to choose sources (GDELT queries, site probing);
+`check_*.py` are one-off checks quoted in `results_pravda_checks.md`. All output goes to `data/news/` (not committed).
 
 ## Limits
 - **Days differ.** GDELT days are UTC, UP days are Kyiv, so events near midnight fall on

@@ -26,7 +26,7 @@ for day in ["2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20"]:
         for _, r in cand.head(10).iterrows():
             print("-", r["subreddit"], r["datetime_local"][11:16], r["body"][:130].replace("\n", " "))
 
-n = pd.read_csv("news/out/news_articles_gdelt.csv", dtype=str, keep_default_na=False)
+n = pd.read_csv("data/news/news_articles_gdelt.csv", dtype=str, keep_default_na=False)
 n["dt"] = pd.to_datetime(n["date"] + " " + n["time"])
 e = n[(n["dt"] >= "2026-08-18 17:00") & (n["dt"] < "2026-08-18 22:30")
       & n["title"].str.contains("федоров|fedorov", case=False, regex=True)]

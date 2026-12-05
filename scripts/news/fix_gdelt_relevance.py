@@ -6,7 +6,7 @@ pravda_relevance.py itself needs the cached Pravda HTML; GDELT relevance depends
 so it can be recomputed here without the cache. Pravda rows are not touched.
 
 Usage (from the repo root):
-  python news/fix_gdelt_relevance.py ../team/team_outputs_2/news/news_articles.csv
+  python scripts/news/fix_gdelt_relevance.py data/news/final/news_articles.csv
 The file is overwritten; changed rows are printed.
 """
 import re

@@ -4,7 +4,7 @@ import pandas as pd
 pd.set_option("display.width", 200)
 pd.set_option("display.max_colwidth", 110)
 
-pr = pd.read_csv("news/out/news_articles_pravda_all.csv")
+pr = pd.read_csv("data/news/news_articles_pravda_all.csv")
 pr["is_fedorov"] = pr["is_fedorov"].astype(bool)
 d = pr[pr["date"].isin(["2026-07-15", "2026-07-16"]) & pr["is_fedorov"]]
 print("=== Pravda: Fedorov headlines 15-16 Jul ===")

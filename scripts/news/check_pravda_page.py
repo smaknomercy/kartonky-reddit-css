@@ -10,7 +10,7 @@ import requests
 from bs4 import BeautifulSoup
 
 HEADERS = {"User-Agent": "KMA-CSS-student-project (course homework; contact: a.pihuliak@ukma.edu.ua)"}
-HTML_DIR = Path("news/probe_out/pravda_html")
+HTML_DIR = Path("data/news/probe_out/pravda_html")
 DAYS = ["20260717", "20260802", "20260819"]  # busy weekday, a quiet Sunday, spike day
 
 for d in DAYS:

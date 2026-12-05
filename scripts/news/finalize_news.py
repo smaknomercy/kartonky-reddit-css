@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-OUT = Path("news/out")
+OUT = Path("data/news")
 FINAL = OUT / "final"
 FINAL.mkdir(exist_ok=True)
 pd.set_option("display.width", 220)

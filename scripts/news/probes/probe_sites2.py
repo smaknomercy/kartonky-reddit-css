@@ -6,7 +6,7 @@ from pathlib import Path
 import requests
 
 HEADERS = {"User-Agent": "KMA-CSS-student-project (course homework; contact: example@domain)"}
-OUT = Path("news/probe_out")
+OUT = Path("data/news/probe_out")
 OUT.mkdir(parents=True, exist_ok=True)
 
 # ---------- Pravda: one day page ----------

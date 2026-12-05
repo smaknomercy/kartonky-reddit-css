@@ -8,7 +8,7 @@ import requests
 HEADERS = {"User-Agent": "KMA-CSS-student-project (course homework; contact: example@domain)"}
 
 # ---------- Pravda: offline, on the saved page ----------
-html = Path("news/probe_out/pravda_20260717.html").read_text(encoding="utf-8")
+html = Path("data/news/probe_out/pravda_20260717.html").read_text(encoding="utf-8")
 pat = re.compile(r'href="(https://www\.pravda\.com\.ua/news/2026/07/17/\d+/)"')
 pos = [m.start() for m in pat.finditer(html)]
 print("body anchors:", len(pos))

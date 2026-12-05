@@ -9,8 +9,8 @@ import requests
 from bs4 import BeautifulSoup
 
 HEADERS = {"User-Agent": "KMA-CSS-student-project (course homework; contact: example@domain)"}
-HTML_DIR = Path("news/probe_out/pravda_html")
-OUT = Path("news/out")
+HTML_DIR = Path("data/news/probe_out/pravda_html")
+OUT = Path("data/news")
 HTML_DIR.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 

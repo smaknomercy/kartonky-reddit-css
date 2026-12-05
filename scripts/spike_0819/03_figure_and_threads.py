@@ -9,8 +9,8 @@ import pandas as pd
 
 INTERIM = Path("data/interim")
 CLEAN = Path("data/clean")
-NEWS = Path("news/out/news_articles_gdelt.csv")
-OUT = Path("spike_0819")
+NEWS = Path("data/news/news_articles_gdelt.csv")
+OUT = Path("reports/figures")
 T0, T1 = pd.Timestamp("2026-08-18 18:00"), pd.Timestamp("2026-08-20 00:00")
 GROUPS = {"reddit_ukr": "Ukrainian communities", "RedditUATalks": "Ukrainian communities",
           "Kyiv": "Ukrainian communities", "ukraine": "Ukraine-focused (EN)",
@@ -76,7 +76,7 @@ a2.set_xlabel("Kyiv time, 18-19 Aug 2026")
 fig.suptitle("The night of 18-19 Aug: the call for wartime elections hits Reddit and the news together",
              fontsize=11, x=0.01, ha="left")
 fig.tight_layout()
-fig.savefig(OUT / "fig_spike_0819.png", dpi=170)
+fig.savefig(OUT / "spike_0819.png", dpi=170)
 print("saved figure")
 
 # ---------- top-5 threads (19 Aug, Fedorov comments) ----------

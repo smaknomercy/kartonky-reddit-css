@@ -15,8 +15,6 @@ gcp-*.json
 # Data never goes to git (link to Drive in README instead).
 # Locally data is a symlink to ../data, so no trailing slash here
 data
-news/out/
-news/probe_out/
 # Monthly Reddit dumps (reddit_03/ ... reddit_08/, ~70 GB each)
 reddit_[0-9][0-9]/
 dumps/

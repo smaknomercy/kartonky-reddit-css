@@ -7,7 +7,7 @@ from pathlib import Path
 import requests
 
 URL = "https://api.gdeltproject.org/api/v2/doc/doc"
-OUT = Path("news/probe_out")
+OUT = Path("data/news/probe_out")
 START, END = "20260701000000", "20260831235959"
 
 

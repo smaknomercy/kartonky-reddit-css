@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-OUT = Path("news/out")
+OUT = Path("data/news")
 raw = pd.read_csv(OUT / "gdelt_timeline_raw.csv", parse_dates=["date"])
 
 rows = []
