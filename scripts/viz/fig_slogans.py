@@ -72,16 +72,19 @@ def slogans():
     ax = fig.add_axes([0.02, 0.15, 0.8, 0.69])
     n = len(df)
     top = int(df.posters.max())
+    # bar and its count sit under the slogan tablet; on slides the count text is larger relative to the gap,
+    # so it goes a bit lower to stay clear of the tablet above it
+    bar_y = -0.33 if SLIDE else -0.24
     for i, r in df.iterrows():
         y = (n - 1 - i) * 1.0
-        ax.barh(y - 0.24, r.posters, height=0.2, color=MARKER, lw=0)
+        ax.barh(y + bar_y, r.posters, height=0.2, color=MARKER, lw=0)
         mark = "*" if r.slogan.startswith("Нахіба") and not SLIDE else ""  # the footnote is not drawn on slides
         ax.text(0, y + 0.17, f"{r.slogan}{mark}", fontsize=9, color=INK, fontproperties=BOLD, va="center", ha="left",
                 bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.15", fc=TABLET, ec="none"))
         share = num(r.posters / n_all * 100, 1, sign=False)
         lab = (f"{r.posters} {plural(r.posters, 'плакат', 'плакати', 'плакатів')} ({share}%) · "
                f"{r.cities} {plural(r.cities, 'місто', 'міста', 'міст')}") if i == 0 else f"{r.posters} · {r.cities}"
-        ax.text(r.posters + 1.5, y - 0.24, lab, va="center", ha="left", fontsize=8.5 if i else 9, color=INK,
+        ax.text(r.posters + 1.5, y + bar_y, lab, va="center", ha="left", fontsize=8.5 if i else 9, color=INK,
                 fontproperties=BOLD if i == 0 else None)
     ax.set_ylim(-0.7, n - 0.55)
     ax.set_yticks([])
