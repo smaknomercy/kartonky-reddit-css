@@ -1,0 +1,7 @@
+# Only for re-running LLM labelling (step 12) and the xlm-roberta sentiment model (step 11).
+# Not needed to reproduce the HW4 results from the dataset folder.
+anthropic          # LLM labelling, --backend api only
+torch              # sentiment model (scripts/sentiment)
+transformers
+sentencepiece
+protobuf

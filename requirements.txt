@@ -8,9 +8,6 @@ tqdm               # progress bars
 matplotlib>=3.8     # notebook charts
 ipykernel           # run the notebook in VS Code / Jupyter
 nbformat            # notebooks/_build_notebook.py
+nbconvert           # README: jupyter nbconvert --execute notebooks/04_final_results.ipynb
+networkx            # scripts/exam/exam_numbers.py (networks, Q32-Q36)
 openpyxl>=3.1      # annotation spreadsheets (scripts/labeling)
-anthropic          # LLM labelling, --backend api only
-torch              # sentiment model (scripts/sentiment)
-transformers
-sentencepiece
-protobuf

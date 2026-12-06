@@ -18,8 +18,9 @@ same event, and when each reacted.
 
 ## Key results
 
-Every number below is recomputed from the analysis outputs in
-[`notebooks/04_final_results.ipynb`](notebooks/04_final_results.ipynb).
+The headline numbers below are recomputed from the analysis outputs in
+[`notebooks/04_final_results.ipynb`](notebooks/04_final_results.ipynb); the others come from the reports
+of the scripts listed in [Pipeline](#pipeline).
 
 ![Main type of statement: posters vs Reddit comments](reports/figures/hw4/rq2_speech.png)
 
@@ -35,7 +36,8 @@ Every number below is recomputed from the analysis outputs in
    reaches 4%. Within days the street moved from Fedorov (31% of reliably dated posters on 16.07) to
    Syrskyi (22-28% on 17-19.07).
 3. **Reddit follows the media.** In both events checked hour by hour (15.07, 18.08) the wave of comments
-   started less than an hour after the first article (order in time, two events, not proof of cause). The
+   started about an hour after the first article (the first hour with at least 20 comments began 57-58 min
+   after it; order in time, two events, not proof of cause). The
    dismissal drew an order of magnitude more attention than Fedorov's appointment in January.
 4. **The street is more negative.** 68% of posters vs 31-53% of comments by subreddit group (smallest
    gap +15 pp [+1; +28]; annotators agree only moderately on tone, so the direction is the reliable part).
@@ -77,6 +79,8 @@ r/RedditUATalks, r/Kyiv), Ukraine-focused in English (r/ukraine, r/UkrainianConf
 «Картонки: народна галерея протестних плакатів» [онлайн-архів], автор Артем Сах, 2026,
 https://kartonky.propellercrew.com
 
+**License.** The code is under the MIT license (see [`LICENSE`](LICENSE)). It does not cover the data: Reddit content belongs to its authors under Reddit's terms, the Kartonky export is used with the archive author's permission (the analysis may be published, the poster photos may not), and the fonts in `assets/fonts/` are under the SIL Open Font License.
+
 ### Where the dataset folder goes
 
 Unpack the Drive folder into `data/` (gitignored):
@@ -102,6 +106,9 @@ Python 3.10, macOS or Linux.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Only for new LLM labelling (step 12) or the xlm-roberta sentiment model (step 11), which are not needed to
+reproduce the results: `pip install -r requirements-extra.txt` (torch, transformers, anthropic; several GB).
 
 Only for the steps that start from the raw dumps (HW2 pipeline, steps 3-5 and 7-8):
 
@@ -168,7 +175,8 @@ python scripts/context/timeline_vs_kartonky.py
 # sentiment (step 11) is not re-run here: the xlm-roberta scores and the H2 tables used by fig_h2.py
 # come from hw4/sentiment.zip (scripts: score_xlmr.py, unit_meta.py, h2_did.py, h2_gap.py, xlmr_vs_llm.py)
 
-# figures
+# figures (report versions into reports/figures/hw4/; for the slide versions set HW4_SLIDE=1 and
+# HW4_FIG_DIR=<another folder>, otherwise they overwrite the report figures)
 for f in scripts/viz/fig_*.py; do python "$f"; done
 
 # headline numbers and figures in one place

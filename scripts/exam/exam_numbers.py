@@ -18,7 +18,7 @@ is not applied here), so their shares differ slightly from the report.
 No usernames are written anywhere: hubs are reported by degree and subreddit only.
 
 Output: data/analysis/exam/
-  report.md                 every number in Ukrainian, ready for the cheat sheet
+  report.md                 every number in Ukrainian, for the Q&A notes
   scores.csv                score / likes statistics per scope
   rules_{pooled,poster,comment}.csv
   subreddit_shared_authors.csv, subreddit_jaccard.csv
