@@ -59,8 +59,12 @@ def panel(ax, ev, h):
     ax.bar(g.x[~first], g.fed[~first], width=0.78, color=INK, alpha=0.28, lw=0, zorder=3)
     w1 = g[first & (g.x > 0)]
     pk = w1.loc[w1.fed.idxmax()]
-    ax.text(pk.x, pk.fed + 2, f"{pk.fed} о {pk.hour:%H}:00", fontproperties=BOLD, fontsize=8.5, color=INK,
-            ha="center", va="bottom", zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
+    # above the bar, unless a high peak under the minute strip would push the label into its tick labels:
+    # then to the right of the bar (the bars after the peak are lower)
+    beside = pk.fed > 40 and pk.x < X0 + 0.4 + 13.5 + 1
+    ax.text(pk.x + (0.55 if beside else 0), pk.fed if beside else pk.fed + 2, f"{pk.fed} о {pk.hour:%H}:00",
+            fontproperties=BOLD, fontsize=8.5, color=INK, ha="left" if beside else "center",
+            va="center" if beside else "bottom", zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
     ax.axhline(WAVE, color=INK2, lw=0.5, ls=(0, (3, 2)), zorder=2)
     ax.text(X0 + 0.3, WAVE - 1.5, f"поріг хвилі: {WAVE} за годину", fontsize=7.5, color=INK2, ha="left", va="top",
             zorder=4)  # left, under the line: bars there stay low and the peak label above stays clear
@@ -90,8 +94,9 @@ def panel(ax, ev, h):
              ha="left" if close else "center", va="bottom", linespacing=1.1)
     ki = e["articles"][1][0]
     ins.plot(minutes(a0, ki), 0.18, "D", ms=3.5, color=CONTEXT, alpha=0.6, clip_on=False)
+    # above the rail line, so the two lines stay clear of the tall bars later in the night
     ins.text(100, 0.18, f"{sub}, {nc} коментарів,\nпосилання на Kyiv Independent", fontsize=7.5,
-             color=INK2, ha="left", va="center", linespacing=1.15)
+             color=INK2, ha="left", va="bottom", linespacing=1.15)
 
     ax.text(X0, 104, e["title"], fontproperties=BOLD, fontsize=9.5, color=INK, ha="left", va="bottom")
     ax.set_xlim(X0, X1)

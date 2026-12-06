@@ -23,7 +23,7 @@ from matplotlib.lines import Line2D
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from theme import (BOLD, CONTEXT, GRID, GROUP_COLORS, GROUP_LABELS, GROUPS, INK, INK2, MARKER, NB, PP,  # noqa: E402
-                   SURFACE, WIDTH, apply, header, note, save)
+                   SLIDE, SURFACE, WIDTH, apply, header, note, save)
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARES = ROOT / "data" / "analysis" / "rq2_corrected_all" / "shares.csv"
@@ -75,7 +75,8 @@ def x_axis(ax, top, step, lo=-2, hi=None):
 
 
 def speech(s):
-    rows = [("вимога", "speech_act", "demand"), ("заклик", "speech_act", "rally"),
+    # on the slide the big 43% sits next to this chart, so the row says it counts the main type only
+    rows = [("вимога\n(головний тип)" if SLIDE else "вимога", "speech_act", "demand"), ("заклик", "speech_act", "rally"),
             ("обурення", "speech_act", "outrage"), ("підтримка", "speech_act", "support"),
             ("інформування", "speech_act", "information"), ("обговорення", "speech_act", "discussion")]
     fig = plt.figure(figsize=(WIDTH, 3.95))
@@ -140,7 +141,7 @@ def demands(s):
 
 def tone(s):
     rows = [("плакати", "poster", POSTER), ("усі коментарі Reddit", "comment", COMMENT)] + \
-           [(GROUP_LABELS[g], f"comment_{g}", GROUP_COLORS[g]) for g in GROUPS]
+           [(GROUP_LABELS[g], f"comment_{g}", INK2 if SLIDE else GROUP_COLORS[g]) for g in GROUPS]
     fig = plt.figure(figsize=(WIDTH, 3.2))
     ax = fig.add_axes([0.27, 0.27, 0.66, 0.48])
     n = len(rows)

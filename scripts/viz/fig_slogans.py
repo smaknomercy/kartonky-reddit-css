@@ -18,7 +18,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import CLEAN  # noqa: E402
-from theme import BOLD, INK, INK2, MARKER, NB, WIDTH, apply, header, note, num, save  # noqa: E402
+from theme import BOLD, INK, INK2, MARKER, NB, SLIDE, WIDTH, apply, header, note, num, save  # noqa: E402
 
 TABLET = "#dcc7a1"  # darker cardboard behind a slogan; no data sits on it
 
@@ -54,6 +54,16 @@ def counts():
     return df, len(k)
 
 
+def plural(n, one, few, many):
+    """Ukrainian plural: 1 плакат, 2 плакати, 5 плакатів (11-14 take the many form)."""
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
 def slogans():
     df, n_all = counts()
     rq2 = pd.read_csv(ROOT / "data" / "analysis" / "rq2_corrected_all" / "shares.csv", dtype={"class": str})
@@ -65,10 +75,12 @@ def slogans():
     for i, r in df.iterrows():
         y = (n - 1 - i) * 1.0
         ax.barh(y - 0.24, r.posters, height=0.2, color=MARKER, lw=0)
-        mark = "*" if r.slogan.startswith("Нахіба") else ""
+        mark = "*" if r.slogan.startswith("Нахіба") and not SLIDE else ""  # the footnote is not drawn on slides
         ax.text(0, y + 0.17, f"{r.slogan}{mark}", fontsize=9, color=INK, fontproperties=BOLD, va="center", ha="left",
                 bbox=dict(boxstyle="round,pad=0.28,rounding_size=0.15", fc=TABLET, ec="none"))
-        lab = f"{r.posters} плакатів · {r.cities} міст" if i == 0 else f"{r.posters} · {r.cities}"
+        share = num(r.posters / n_all * 100, 1, sign=False)
+        lab = (f"{r.posters} {plural(r.posters, 'плакат', 'плакати', 'плакатів')} ({share}%) · "
+               f"{r.cities} {plural(r.cities, 'місто', 'міста', 'міст')}") if i == 0 else f"{r.posters} · {r.cities}"
         ax.text(r.posters + 1.5, y - 0.24, lab, va="center", ha="left", fontsize=8.5 if i else 9, color=INK,
                 fontproperties=BOLD if i == 0 else None)
     ax.set_ylim(-0.7, n - 0.55)

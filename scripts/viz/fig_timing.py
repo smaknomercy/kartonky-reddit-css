@@ -21,7 +21,7 @@ import matplotlib.transforms as mtransforms
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from theme import BOLD, INK, INK2, MARKER, NB, SURFACE, WIDTH, apply, header, note, save  # noqa: E402
+from theme import BOLD, INK, INK2, MARKER, NB, SLIDE, SURFACE, WIDTH, apply, header, note, save  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
@@ -37,6 +37,7 @@ EVENTS = [
     ("2026-07-23", "Федоров відмовився", "23.07: Федоров\nвідмовляється\nвід інших посад", 0.25, 125),
 ]
 CITY_FROM, CITY_TO = pd.Timestamp("2026-07-16"), pd.Timestamp("2026-07-22")  # timeline is detailed up to 22.07
+ARCHIVE_LAUNCH = pd.Timestamp("2026-07-19")  # Kartonky went online on 19.07 (author's README)
 SLOGAN = ("Військові немають ні канікул ні ротацій", "плакат, Львів, 18.07\n(орфографію збережено)")  # verbatim, reliable date
 
 
@@ -98,8 +99,13 @@ def timing():
     # posters
     bot.bar([mid[d] for d in posters.index], posters.values, width=0.72, color=MARKER, lw=0, zorder=3)
     pp = posters.idxmax()
-    bot.text(mid[pp] + 0.45, posters[pp] - 6, f"18.07: {posters[pp]}", fontproperties=BOLD, fontsize=9,
-             color=MARKER, ha="left", va="center", zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
+    # the 18.07 peak may partly reflect the archive itself, so it is labelled quietly, not as a finding
+    bot.text(mid[pp] - 0.45, posters[pp] - 6, f"18.07: {posters[pp]}", fontsize=9,
+             color=INK2, ha="right", va="center", zorder=5, bbox=dict(boxstyle="square,pad=0.08", fc=SURFACE, ec="none"))
+    x_arch = x_of(ARCHIVE_LAUNCH)
+    bot.axvline(x_arch, color=INK2, lw=0.9, ls=(0, (4, 2)), zorder=4)
+    bot.text(x_arch + 0.15, 172, f"{ARCHIVE_LAUNCH:%d.%m}: запуск\nархіву", fontsize=8, color=INK2, ha="left",
+             va="center", linespacing=1.15, zorder=5, bbox=dict(boxstyle="square,pad=0.1", fc=SURFACE, ec="none"))
     bot.set_ylim(0, 270)
     bot.set_yticks([0, 100, 200], ["0", "100", "200"])
     bot.text(0, 282, "Вулиця: плакатів з надійною датою на день", fontsize=8, color=INK2, ha="left", va="bottom")
@@ -132,9 +138,9 @@ def timing():
     row = mtransforms.blended_transform_factory(bot.transData, fig.transFigure)
     y_row = 0.95 / H
     for d, n in cities.items():
-        bot.text(mid[d], y_row, str(n), transform=row, fontsize=8, fontproperties=BOLD, color=INK,
+        bot.text(mid[d], y_row, str(n), transform=row, fontsize=9.5 if SLIDE else 8, fontproperties=BOLD, color=INK,
                  ha="center", va="center", clip_on=False)
-    bot.text(mid[CITY_FROM] - 0.7, y_row, "міст з акціями:", transform=row, fontsize=7.5, color=INK2,
+    bot.text(mid[CITY_FROM] - 0.7, y_row, "міст з акціями:", transform=row, fontsize=8.5 if SLIDE else 7.5, color=INK2,
              ha="right", va="center", clip_on=False)
 
     header(fig, FIG_NO, "Reddit на піку вже 16.07, у перший день акцій",

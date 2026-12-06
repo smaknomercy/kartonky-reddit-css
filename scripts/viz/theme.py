@@ -28,6 +28,9 @@ from matplotlib import font_manager as fm
 ROOT = Path(__file__).resolve().parents[2]
 FONTS = ROOT / "assets" / "fonts"
 FIG_DIR = Path(os.environ.get("HW4_FIG_DIR", ROOT / "reports" / "figures" / "hw4"))  # env: preview renders
+# HW4_SLIDE=1: the same charts for the exam slides. The title, subtitle and note go on the slide, so header() and
+# note() draw nothing and save() crops to the drawn content; everything else is the report chart unchanged.
+SLIDE = os.environ.get("HW4_SLIDE") == "1"
 
 SURFACE = "#f4ecdc"   # kraft paper
 BAND = "#e7dac0"      # spring range, event windows
@@ -91,6 +94,8 @@ def num(v, dec=1, sign=True):
 
 def header(fig, n, title, sub=None, top_in=0.3, size=13):
     """'Рис. N ·' in grey, the finding in ink, both Fixel bold; a one-line subtitle under it."""
+    if SLIDE:
+        return
     H = fig.get_figheight()
     y = 1 - top_in / H
     lab = fig.text(0.012, y, f"Рис.{NB}{n} ·", fontproperties=BOLD, fontsize=9.5, color=INK2,
@@ -120,6 +125,8 @@ def _fit(fig, text, size, min_size, right=0.988):
 
 
 def note(fig, text, bottom_in=0.1):
+    if SLIDE:
+        return
     t = fig.text(0.012, bottom_in / fig.get_figheight(), text, fontsize=7.5, color=INK2, va="bottom", ha="left",
                  linespacing=1.35)
     _fit(fig, t, 7.5, min_size=7)
@@ -128,6 +135,9 @@ def note(fig, text, bottom_in=0.1):
 def save(fig, name):
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     path = FIG_DIR / f"{name}.png"
-    fig.savefig(path)
+    if SLIDE:
+        fig.savefig(path, bbox_inches="tight", pad_inches=0.06)
+    else:
+        fig.savefig(path)
     plt.close(fig)
     return path
